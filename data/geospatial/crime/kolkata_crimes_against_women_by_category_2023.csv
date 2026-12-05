@@ -1,0 +1,55 @@
+ncrb_col_index,table_part,law_type,category_group,subcategory,sub_subcategory,ncrb_category_name,hierarchy_level,is_summary_total,incidences_cases_i,female_victims_v,crime_rate_per_lakh_r
+3,TABLE 3B.2 (i),IPC,Murder with Rape/Gang Rape,,,Murder with Rape/Gang Rape,major_head,False,0,0,0.0
+6,TABLE 3B.2 (i),IPC,Dowry Deaths (Sec. 304B IPC),,,Dowry Deaths (Sec. 304B IPC),major_head,False,6,6,0.1
+9,TABLE 3B.2 (i),IPC,Abetment to Suicide of Women (Sec. 305/306 IPC),,,Abetment to Suicide of Women (Sec. 305/306 IPC),major_head,False,17,17,0.3
+12,TABLE 3B.2 (i),IPC,Miscarriage (Sec. 313 & 314 IPC),,,Miscarriage (Sec. 313 & 314 IPC),major_head,False,0,0,0.0
+15,TABLE 3B.2 (i),IPC,Acid Attack (Sec. 326A IPC),,,Acid Attack (Sec. 326A IPC),major_head,False,2,2,0.0
+18,TABLE 3B.2 (i),IPC,Attempt to Acid Attack (Sec. 326B IPC),,,Attempt to Acid Attack (Sec. 326B IPC),major_head,False,2,2,0.0
+21,TABLE 3B.2 (i),IPC,Cruelty by Husband or his relatives (Sec. 498 A IPC),,,Cruelty by Husband or his relatives (Sec. 498 A IPC),major_head,False,864,864,12.7
+24,TABLE 3B.2 (i),IPC,Kidnapping & Abduction of Women,Kidnapping & Abduction of Women (Total),,Kidnapping & Abduction of Women (Total),sub_head,True,180,180,2.6
+27,TABLE 3B.2 (i),IPC,Kidnapping & Abduction of Women,Kidnapping and Abduction (Sec. 363 IPC),,Kidnapping and Abduction (Sec. 363 IPC),sub_head,False,135,135,2.0
+30,TABLE 3B.2 (i),IPC,Kidnapping & Abduction of Women,Kidnapping and Abduction in order to Murder (Sec.364 IPC),,Kidnapping and Abduction in order to Murder (Sec.364 IPC),sub_head,False,0,0,0.0
+33,TABLE 3B.2 (i),IPC,Kidnapping & Abduction of Women,Kidnapping for Ransom (Sec. 364A IPC),,Kidnapping for Ransom (Sec. 364A IPC),sub_head,False,5,5,0.1
+36,TABLE 3B.2 (i),IPC,Kidnapping & Abduction of Women,Kidnapping & Abduction of Women to compel her for marriage (Sec. 366 IPC),K&A of Women to compel her for marriage (Total),K&A of Women to compel her for marriage (Total),sub_sub_head,True,6,6,0.1
+39,TABLE 3B.2 (i),IPC,Kidnapping & Abduction of Women,Kidnapping & Abduction of Women to compel her for marriage (Sec. 366 IPC),a) Women (Above 18 yrs),a) Women (Above 18 yrs),sub_sub_head,False,5,5,0.1
+42,TABLE 3B.2 (i),IPC,Kidnapping & Abduction of Women,Kidnapping & Abduction of Women to compel her for marriage (Sec. 366 IPC),b) Girls (Below 18 yrs),b) Girls (Below 18 yrs),sub_sub_head,False,1,1,0.0
+45,TABLE 3B.2 (i),IPC,Kidnapping & Abduction of Women,Procuration of Minor Girls (Sec. 366A IPC),,Procuration of Minor Girls (Sec. 366A IPC),sub_head,False,10,10,0.1
+48,TABLE 3B.2 (i),IPC,Kidnapping & Abduction of Women,Importation of Girls from Foreign Country (Sec. 366B IPC),,Importation of Girls from Foreign Country (Sec. 366B IPC),sub_head,False,0,0,0.0
+51,TABLE 3B.2 (i),IPC,Kidnapping & Abduction of Women,"Kidnapping and Abduction of Women – Others (Sec.363A, 365, 367, 368, 369 IPC)",,"Kidnapping and Abduction of Women – Others (Sec.363A, 365, 367, 368, 369 IPC)",sub_head,False,24,24,0.4
+54,TABLE 3B.2 (i),IPC,Human Trafficking (Sec. 370 & 370A IPC),,,Human Trafficking (Sec. 370 & 370A IPC),major_head,False,2,3,0.0
+57,TABLE 3B.2 (i),IPC,Selling of Minor Girls (Sec. 372 IPC),,,Selling of Minor Girls (Sec. 372 IPC),major_head,False,0,0,0.0
+60,TABLE 3B.2 (i),IPC,Buying of Minor Girls (Sec. 373 IPC),,,Buying of Minor Girls (Sec. 373 IPC),major_head,False,0,0,0.0
+63,TABLE 3B.2 (i),IPC,Rape (Sec.376 IPC),Rape (Total),,Rape (Total),sub_head,True,10,10,0.1
+66,TABLE 3B.2 (i),IPC,Rape (Sec.376 IPC),A) Women (18 Yrs. And above),,A) Women (18 Yrs. And above),sub_head,False,10,10,0.1
+69,TABLE 3B.2 (i),IPC,Rape (Sec.376 IPC),B) Girls (Below 18 yrs),,B) Girls (Below 18 yrs),sub_head,False,0,0,0.0
+72,TABLE 3B.2 (i),IPC,Attempt to Commit Rape (Sec. 376/511 IPC),Attempt to Commit Rape (Total),,Attempt to Commit Rape (Total),sub_head,True,0,0,0.0
+75,TABLE 3B.2 (i),IPC,Attempt to Commit Rape (Sec. 376/511 IPC),A) Women (18 Yrs. And above),,A) Women (18 Yrs. And above),sub_head,False,0,0,0.0
+78,TABLE 3B.2 (i),IPC,Attempt to Commit Rape (Sec. 376/511 IPC),B) Girls (Below 18 yrs),,B) Girls (Below 18 yrs),sub_head,False,0,0,0.0
+81,TABLE 3B.2 (i),IPC,Assault on Women with Intent to Outrage her Modesty (Sec. 354 IPC),Assault on Women with Intent to Outrage her Modesty (Total),,Assault on Women with Intent to Outrage her Modesty (Total),sub_head,True,241,241,3.5
+84,TABLE 3B.2 (i),IPC,Assault on Women with Intent to Outrage her Modesty (Sec. 354 IPC),A) Women (18 Yrs. And above),,A) Women (18 Yrs. And above),sub_head,False,241,241,3.5
+87,TABLE 3B.2 (i),IPC,Assault on Women with Intent to Outrage her Modesty (Sec. 354 IPC),B) Girls (Below 18 yrs),,B) Girls (Below 18 yrs),sub_head,False,0,0,0.0
+90,TABLE 3B.2 (i),IPC,Insult to the Modesty of Women (Sec. 509 IPC),Insult to the Modesty of Women (Total),,Insult to the Modesty of Women (Total),sub_head,True,228,228,3.4
+93,TABLE 3B.2 (i),IPC,Insult to the Modesty of Women (Sec. 509 IPC),A) Women (18 Yrs. And above),,A) Women (18 Yrs. And above),sub_head,False,228,228,3.4
+96,TABLE 3B.2 (i),IPC,Insult to the Modesty of Women (Sec. 509 IPC),B) Girls (Below 18 yrs),,B) Girls (Below 18 yrs),sub_head,False,0,0,0.0
+99,TABLE 3B.2 (i),IPC,Total IPC Crimes against Women,,,Total IPC Crimes against Women,section_total,True,1552,1553,22.8
+102,TABLE 3B.2 (ii),SLL,"Dowry Prohibition Act, 1961",,,"Dowry Prohibition Act, 1961",major_head,False,0,0,0.0
+105,TABLE 3B.2 (ii),SLL,Immoral Traffic (Prevention) Act 1956 (Women Victims cases only),"Immoral Traffic (Prevention) Act, 1956 (Total)",,"Immoral Traffic (Prevention) Act, 1956 (Total)",sub_head,True,2,2,0.0
+108,TABLE 3B.2 (ii),SLL,Immoral Traffic (Prevention) Act 1956 (Women Victims cases only),"A) Procuring, inducing Children for the sake of prostitution (Section 5)",,"A) Procuring, inducing Children for the sake of prostitution (Section 5)",sub_head,False,0,0,0.0
+111,TABLE 3B.2 (ii),SLL,Immoral Traffic (Prevention) Act 1956 (Women Victims cases only),B) Detaining a person in premises where prostitution is carried on (Sec. 6),,B) Detaining a person in premises where prostitution is carried on (Sec. 6),sub_head,False,0,0,0.0
+114,TABLE 3B.2 (ii),SLL,Immoral Traffic (Prevention) Act 1956 (Women Victims cases only),C) Prostitution in or in the vicinity of public places(Section 7),,C) Prostitution in or in the vicinity of public places(Section 7),sub_head,False,0,0,0.0
+117,TABLE 3B.2 (ii),SLL,Immoral Traffic (Prevention) Act 1956 (Women Victims cases only),D) Seducing or soliciting for purpose of prostitution (Section 8),,D) Seducing or soliciting for purpose of prostitution (Section 8),sub_head,False,0,0,0.0
+120,TABLE 3B.2 (ii),SLL,Immoral Traffic (Prevention) Act 1956 (Women Victims cases only),E) Other Sections under ITP Act,,E) Other Sections under ITP Act,sub_head,False,2,2,0.0
+123,TABLE 3B.2 (ii),SLL,Protection of Women from Domestic Violence Act,,,Protection of Women from Domestic Violence Act,major_head,False,0,0,0.0
+126,TABLE 3B.2 (ii),SLL,Cyber Crimes/Information Technology Act (Women Centric Crimes only),Cyber Crimes/Information Technology Act (Women Centric Crimes only) (Total),,Cyber Crimes/Information Technology Act (Women Centric Crimes only) (Total),sub_head,True,0,0,0.0
+129,TABLE 3B.2 (ii),SLL,Cyber Crimes/Information Technology Act (Women Centric Crimes only),A) Publishing or Transmitting of Sexually Explicit Material (Sec. 67A/67B (Girls) IT Act),,A) Publishing or Transmitting of Sexually Explicit Material (Sec. 67A/67B (Girls) IT Act),sub_head,False,0,0,0.0
+132,TABLE 3B.2 (ii),SLL,Cyber Crimes/Information Technology Act (Women Centric Crimes only),B) Other Women Centric Cyber Crimes (Ex. Blackmailing/ Defamation/Morphing/ Fake Profile),,B) Other Women Centric Cyber Crimes (Ex. Blackmailing/ Defamation/Morphing/ Fake Profile),sub_head,False,0,0,0.0
+135,TABLE 3B.2 (ii),SLL,Protection of Children from Sexual Offences Act (Girl Child Victims only),Protection of Children from Sexual Offences Act (Girl Child Victims only) (Total),,Protection of Children from Sexual Offences Act (Girl Child Victims only) (Total),sub_head,True,192,192,2.8
+138,TABLE 3B.2 (ii),SLL,Protection of Children from Sexual Offences Act (Girl Child Victims only),A) Child Rape (Sec. 4 & 6 of POCSO Act) / Sec. 376 IPC),,A) Child Rape (Sec. 4 & 6 of POCSO Act) / Sec. 376 IPC),sub_head,False,172,172,2.5
+141,TABLE 3B.2 (ii),SLL,Protection of Children from Sexual Offences Act (Girl Child Victims only),B) Sexual Assault of Children (Sec.8 & 10 of POCSO Act) / Sec.354 IPC),,B) Sexual Assault of Children (Sec.8 & 10 of POCSO Act) / Sec.354 IPC),sub_head,False,14,14,0.2
+144,TABLE 3B.2 (ii),SLL,Protection of Children from Sexual Offences Act (Girl Child Victims only),C) Sexual Harassment (Sec. 12 of POCSO Act) / Sec. 509 IPC),,C) Sexual Harassment (Sec. 12 of POCSO Act) / Sec. 509 IPC),sub_head,False,4,4,0.1
+147,TABLE 3B.2 (ii),SLL,Protection of Children from Sexual Offences Act (Girl Child Victims only),D) Use of Child for Pornography/ Storing Child Pornography Material (Sec.14 & 15 of POCSO Act),,D) Use of Child for Pornography/ Storing Child Pornography Material (Sec.14 & 15 of POCSO Act),sub_head,False,1,1,0.0
+150,TABLE 3B.2 (ii),SLL,Protection of Children from Sexual Offences Act (Girl Child Victims only),E) POCSO Act (Sections 17 to 22) / Other offences of POCSO Act,,E) POCSO Act (Sections 17 to 22) / Other offences of POCSO Act,sub_head,False,1,1,0.0
+153,TABLE 3B.2 (ii),SLL,Protection of Children from Sexual Offences Act (Girl Child Victims only),F) POCSO Act r/w Section 377 IPC / Unnatural Offences,,F) POCSO Act r/w Section 377 IPC / Unnatural Offences,sub_head,False,0,0,0.0
+156,TABLE 3B.2 (ii),SLL,"Indecent Representation of Women (Prohibition) Act, 1986",,,"Indecent Representation of Women (Prohibition) Act, 1986",major_head,False,0,0,0.0
+159,TABLE 3B.2 (ii),SLL,Total SLL Crimes against Women,,,Total SLL Crimes against Women,section_total,True,194,194,2.9
+162,TABLE 3B.2 (ii),IPC+SLL,Total Crime against Women (IPC+SLL),,,Total Crime against Women (IPC+SLL),section_total,True,1746,1747,25.7

@@ -1,0 +1,4 @@
+year,city,registered_cases_i,female_victims_v,ipc_cases_i,sll_cases_i,actual_population_lakhs_2011,crime_rate_per_lakh_r,chargesheeting_rate_pct,source_table
+2021,Kolkata (West Bengal),1783,,,,67.9,,,TABLE 3B.1
+2022,Kolkata (West Bengal),1890,,,,67.9,,,TABLE 3B.1
+2023,Kolkata (West Bengal),1746,1747,1552,194,67.9,25.7,95.9,TABLE 3B.1 & TABLE 3B.2

@@ -1,0 +1,56 @@
+{
+  "dataset": "PathPilot Dataset C - Kolkata Crimes Against Women (2021-2023)",
+  "official_source": "National Crime Records Bureau (NCRB), Ministry of Home Affairs, Government of India",
+  "report_name": "Crime in India 2023",
+  "publication_year": 2025,
+  "reporting_geography": "Kolkata Metropolitan City (Kolkata, West Bengal)",
+  "reporting_years": [
+    2021,
+    2022,
+    2023
+  ],
+  "extraction_date_utc": "2026-12-05T16:51:53.382221+00:00",
+  "source_tables": [
+    {
+      "table_number": "TABLE 3B.1",
+      "title": "Crime against Women (IPC+SLL) in Metropolitan Cities - 2021-2023",
+      "source_filename": "TABLE3B12.xlsx",
+      "sha256": "8ffd451cdcd5ff85316381e2e78b9989031c418136c622e42be42092160ab11b",
+      "kolkata_sl": 12
+    },
+    {
+      "table_number": "TABLE 3B.2 (i) & (ii)",
+      "title": "IPC & SLL Crimes against Women (Crime Head-wise & City-wise) - 2023",
+      "source_filename": "TABLE3B22.xlsx",
+      "sha256": "475327130ede11503cca429a2b522c993fe88dafc4eca7291a6b84966196dc0a",
+      "kolkata_sl": 12
+    }
+  ],
+  "definitions": {
+    "I": "Number of Incidences / Registered Cases",
+    "V": "Number of Female Victims",
+    "R": "Crime Rate per Lakh (100,000) Population based on 2011 Census Actual Population (67.9 Lakhs for Kolkata)",
+    "chargesheeting_rate": "Percentage of cases chargesheeted out of cases disposed of by police (2023: 95.9%)",
+    "IPC": "Indian Penal Code",
+    "SLL": "Special & Local Laws",
+    "is_summary_total": "True for subtotal/total rows (e.g., Kidnapping & Abduction Total, POCSO Total, Total IPC, Total SLL, Total IPC+SLL) to prevent double counting."
+  },
+  "limitations": [
+    "Figures represent officially registered police cases (FIRs), not actual crime prevalence or unreported incidents.",
+    "Statistics are aggregated at the Kolkata Metropolitan City level and do not represent street-level, ward-level, or coordinate-based incident locations.",
+    "Crime rates (R) are computed by NCRB using 2011 Census population (67.9 Lakhs) rather than 2023 projected population.",
+    "Per NCRB footnotes, States/UTs/Cities should not be compared purely on raw registered crime figures due to differences in reporting behavior and registration practices."
+  ],
+  "consistency_checks": {
+    "table_3b1_2023_matches_table_3b2_total_incidences": true,
+    "table_3b1_2023_rate_matches_table_3b2_total_rate": true,
+    "ipc_plus_sll_matches_total_incidences": true,
+    "ipc_plus_sll_matches_total_victims": true,
+    "subcategory_rollups_verified": 4,
+    "total_categories_extracted": 54
+  },
+  "outputs": {
+    "annual_csv": "kolkata_crimes_against_women_2021_2023.csv",
+    "category_csv": "kolkata_crimes_against_women_by_category_2023.csv"
+  }
+}
