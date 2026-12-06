@@ -1,0 +1,13 @@
+# PathPilot Navigation, Emergency & SOS Subsystem Dependencies
+networkx>=3.2
+osmnx>=2.0
+shapely>=2.0
+pyproj>=3.6
+scipy>=1.11
+numpy>=1.24
+fastapi>=0.110
+pydantic>=2.0
+uvicorn>=0.29
+jsonschema>=4.0
+pytest>=7.0
+httpx>=0.27

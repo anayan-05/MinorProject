@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PathPilotRouteAlternativesResponse",
+  "description": "API response schema for POST /api/v1/routes/alternatives in PathPilot.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "engine_version",
+    "generated_at",
+    "departure_time_iso",
+    "is_mock",
+    "status",
+    "origin",
+    "destination",
+    "routes",
+    "warnings"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "engine_version": { "type": "string" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "departure_time_iso": { "type": "string", "format": "date-time" },
+    "is_mock": { "type": "boolean" },
+    "status": { "type": "string", "enum": ["ok", "no_route", "same_node"] },
+    "candidate_count_evaluated": { "type": "integer", "minimum": 0 },
+    "origin": {
+      "type": "object",
+      "required": ["requested", "snapped", "snap_distance_m"],
+      "properties": {
+        "requested": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "snapped": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "snap_distance_m": { "type": "number", "minimum": 0 }
+      }
+    },
+    "destination": {
+      "type": "object",
+      "required": ["requested", "snapped", "snap_distance_m"],
+      "properties": {
+        "requested": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "snapped": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+        "snap_distance_m": { "type": "number", "minimum": 0 }
+      }
+    },
+    "routes": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "route_id",
+          "profile",
+          "distance_m",
+          "duration_s",
+          "eta_iso",
+          "geometry",
+          "estimated_safety_score",
+          "estimated_route_risk",
+          "evidence_coverage",
+          "uncertainty",
+          "uncertainty_level",
+          "cost_breakdown",
+          "score_components",
+          "amenity_summary",
+          "open_closed_unknown_counts",
+          "source_timestamps",
+          "data_freshness",
+          "warnings"
+        ],
+        "properties": {
+          "route_id": { "type": "string" },
+          "profile": { "type": "string", "enum": ["safest_estimated", "balanced", "fastest"] },
+          "distance_m": { "type": "number", "minimum": 0 },
+          "duration_s": { "type": "number", "minimum": 0 },
+          "eta_iso": { "type": "string", "format": "date-time" },
+          "geometry": {
+            "type": "object",
+            "required": ["type", "coordinates"],
+            "properties": {
+              "type": { "type": "string", "const": "LineString" },
+              "coordinates": {
+                "type": "array",
+                "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+              }
+            }
+          },
+          "estimated_safety_score": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+          "estimated_route_risk": { "type": "number", "minimum": 0, "maximum": 1 },
+          "evidence_coverage": { "type": "number", "minimum": 0, "maximum": 1 },
+          "uncertainty": { "type": "number", "minimum": 0, "maximum": 1 },
+          "uncertainty_level": { "type": "string", "enum": ["low", "medium", "high"] },
+          "cost_breakdown": { "type": "object" },
+          "score_components": { "type": "object" },
+          "amenity_summary": { "type": "object" },
+          "open_closed_unknown_counts": {
+            "type": "object",
+            "required": ["reported_open", "reported_closed", "unknown"],
+            "properties": {
+              "reported_open": { "type": "integer", "minimum": 0 },
+              "reported_closed": { "type": "integer", "minimum": 0 },
+              "unknown": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "source_timestamps": { "type": "object" },
+          "data_freshness": { "type": "object" },
+          "warnings": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "limitations": { "type": "array", "items": { "type": "string" } }
+  }
+}
