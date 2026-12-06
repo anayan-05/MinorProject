@@ -23,11 +23,11 @@ export const colors = {
   tealDark: '#0F766E',
   tealLight: '#CCFBF1',
   gold: '#F59E0B',
-  goldPill: '#FBBF24',
+  goldPill: '#F5B942',
   goldSoft: '#FEF3C7',
 
   // Dark Floating Capsule Navigation
-  navCapsule: '#111827',
+  navCapsule: '#14161B',
   navCapsuleInactive: '#9CA3AF',
 
   // Pastel Metric Tiles
@@ -56,13 +56,13 @@ export const colors = {
   unknownStatus: '#475569',
   unknownStatusBg: '#F1F5F9',
 
-  // Surfaces
-  background: '#F6F8FB',
-  warmCream: '#FAF8F5',
+  // Surfaces (Warm Cream / Pearl canvas matching design mockups)
+  background: '#FAF8F5',
+  warmCream: '#F4F0EA',
   surface: '#FFFFFF',
   surfaceSubtle: '#F1F5F9',
-  border: '#E2E8F0',
-  borderStrong: '#CBD5E1',
+  border: '#EAE6DF',
+  borderStrong: '#D5CFC5',
 
   // Typography
   textPrimary: '#0F172A',

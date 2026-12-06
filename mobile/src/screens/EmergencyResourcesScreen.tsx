@@ -16,6 +16,7 @@ import { useApp } from '../context/AppContext';
 import { VERIFIED_KOLKATA_HELPLINES } from '../services/mockData';
 import { sosService } from '../services/sosService';
 import { EmergencyContact } from '../types/emergency';
+import { MedicalIcon, PhoneIcon, ShieldAlertIcon, ShieldIcon } from '../components/AppIcons';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 import { spacing } from '../theme/spacing';
@@ -84,44 +85,70 @@ export const EmergencyResourcesScreen: React.FC = () => {
           <Text style={styles.liveTag}>KOLKATA</Text>
         </View>
 
-        {/* Quick SOS Preview & Confirm Launcher */}
-        <TouchableOpacity
-          style={styles.sosBannerBtn}
-          onPress={() => navigation.navigate('SosPreviewConfirm')}
-        >
-          <View style={styles.sosCircleMini}>
-            <Text style={styles.sosCircleText}>SOS</Text>
+        {/* Hero SOS Circle matching 01.40.53 (3).jpeg screen 1 */}
+        <View style={styles.sosCenterCard}>
+          <View style={styles.sosHalo}>
+            <TouchableOpacity
+              style={styles.sosMainBtn}
+              onPress={() => navigation.navigate('SosPreviewConfirm')}
+              activeOpacity={0.85}
+            >
+              <ShieldAlertIcon size={24} color="#FFFFFF" />
+              <Text style={styles.sosMainTitle}>SOS</Text>
+              <Text style={styles.sosMainSub}>PREVIEW & CONFIRM</Text>
+            </TouchableOpacity>
           </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.sosBannerTitle}>Open SOS Preview & Confirm</Text>
-            <Text style={styles.sosBannerSub}>
-              Preview message, 5s cancelable countdown & test mode
-            </Text>
-          </View>
-          <Text style={styles.sosArrow}>›</Text>
-        </TouchableOpacity>
+          <Text style={styles.sosHelperText}>
+            Opens 5s cancelable preview before alerting your trusted contacts.
+          </Text>
+        </View>
 
-        {/* Quick Dial Cards (183908.png screen 1: Call 1091 & Medical 112) */}
+        {/* Quick Dial Cards: Call 1091 & Medical 112 */}
         <View style={styles.quickDialRow}>
           <TouchableOpacity style={styles.dialTile} onPress={() => handleCall('1091')}>
-            <Text style={styles.dialIcon}>🛡</Text>
+            <View style={[styles.dialIconWell, { backgroundColor: colors.pastelBlue }]}>
+              <ShieldIcon size={20} color={colors.navy} />
+            </View>
             <Text style={styles.dialTitle}>Call 1091</Text>
             <Text style={styles.dialSub}>Women Helpline</Text>
           </TouchableOpacity>
           <TouchableOpacity style={styles.dialTile} onPress={() => handleCall('112')}>
-            <Text style={styles.dialIcon}>🏥</Text>
+            <View style={[styles.dialIconWell, { backgroundColor: colors.safetyLowBg }]}>
+              <MedicalIcon size={20} color={colors.safetyLow} />
+            </View>
             <Text style={styles.dialTitle}>Call 112</Text>
             <Text style={styles.dialSub}>Police / Medical ER</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Trusted Contacts Section (183908.png screen 2) */}
+        {/* Trusted Contacts Section + Avatar Network Strip */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Trusted Contacts ({contacts.length})</Text>
           <TouchableOpacity onPress={() => setShowAddForm((v) => !v)}>
             <Text style={styles.addLink}>{showAddForm ? 'Cancel' : '+ Add Contact'}</Text>
           </TouchableOpacity>
         </View>
+
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.avatarStrip}
+        >
+          {contacts.map((c) => (
+            <TouchableOpacity
+              key={`avatar_${c.id}`}
+              style={styles.avatarItem}
+              onPress={() => handleCall(c.phone)}
+            >
+              <View style={styles.avatarRing}>
+                <Text style={styles.avatarRingText}>{c.name.slice(0, 1).toUpperCase()}</Text>
+              </View>
+              <Text style={styles.avatarName} numberOfLines={1}>
+                {c.name.split(' ')[0]}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
 
         {showAddForm && (
           <View style={styles.addFormCard}>
@@ -169,7 +196,7 @@ export const EmergencyResourcesScreen: React.FC = () => {
                 style={styles.callIconBtn}
                 onPress={() => handleCall(c.phone)}
               >
-                <Text style={styles.callIconText}>📞</Text>
+                <PhoneIcon size={16} color={colors.tealDark} />
               </TouchableOpacity>
             </View>
           ))}
@@ -237,7 +264,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: spacing.lg,
-    paddingBottom: 40,
+    paddingBottom: 100,
   },
   liveBanner: {
     flexDirection: 'row',
@@ -271,40 +298,53 @@ const styles = StyleSheet.create({
     ...typography.badge,
     color: colors.navy,
   },
-  sosBannerBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.sosEmergency,
+  sosCenterCard: {
+    backgroundColor: colors.surface,
     borderRadius: spacing.radiusLg,
-    padding: spacing.md,
-    gap: 12,
+    padding: spacing.lg,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
     marginBottom: spacing.md,
   },
-  sosCircleMini: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: '#FFFFFF',
+  sosHalo: {
+    width: 146,
+    height: 146,
+    borderRadius: 73,
+    backgroundColor: colors.sosHaloOuter,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sosCircleText: {
-    ...typography.bodyMedium,
-    color: colors.sosEmergency,
-    fontWeight: '900',
+  sosMainBtn: {
+    width: 118,
+    height: 118,
+    borderRadius: 59,
+    backgroundColor: colors.sosEmergency,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: colors.sosEmergency,
+    shadowOpacity: 0.3,
+    shadowRadius: 10,
+    elevation: 6,
   },
-  sosBannerTitle: {
-    ...typography.h3,
-    color: '#FFFFFF',
-  },
-  sosBannerSub: {
-    ...typography.caption,
-    color: '#FEE2E2',
-  },
-  sosArrow: {
+  sosMainTitle: {
     color: '#FFFFFF',
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '900',
+    letterSpacing: 1,
+    marginTop: 2,
+  },
+  sosMainSub: {
+    color: '#FEE2E2',
+    fontSize: 8,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  sosHelperText: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    marginTop: spacing.sm,
   },
   quickDialRow: {
     flexDirection: 'row',
@@ -314,15 +354,19 @@ const styles = StyleSheet.create({
   dialTile: {
     flex: 1,
     backgroundColor: colors.surface,
-    borderRadius: spacing.radiusMd,
+    borderRadius: spacing.radiusLg,
     padding: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
     alignItems: 'center',
   },
-  dialIcon: {
-    fontSize: 22,
-    marginBottom: 4,
+  dialIconWell: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
   },
   dialTitle: {
     ...typography.h3,
@@ -331,6 +375,35 @@ const styles = StyleSheet.create({
   dialSub: {
     ...typography.caption,
     color: colors.textMuted,
+  },
+  avatarStrip: {
+    gap: 14,
+    paddingVertical: spacing.sm,
+  },
+  avatarItem: {
+    alignItems: 'center',
+    width: 58,
+  },
+  avatarRing: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.pastelBlue,
+    borderWidth: 2,
+    borderColor: colors.teal,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarRingText: {
+    ...typography.h3,
+    color: colors.navy,
+  },
+  avatarName: {
+    ...typography.caption,
+    fontSize: 11,
+    color: colors.navy,
+    fontWeight: '600',
+    marginTop: 4,
   },
   sectionHeader: {
     flexDirection: 'row',

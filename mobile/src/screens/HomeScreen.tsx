@@ -15,6 +15,17 @@ import { useApp } from '../context/AppContext';
 import { MapViewSpike } from '../components/MapViewSpike';
 import { MockBanner } from '../components/MockBanner';
 import { SafetyScoreBadge } from '../components/SafetyScoreBadge';
+import {
+  BellIcon,
+  LocationPinIcon,
+  MicIcon,
+  RouteIcon,
+  SearchIcon,
+  SettingsIcon,
+  ShieldAlertIcon,
+  ShieldIcon,
+  UsersIcon,
+} from '../components/AppIcons';
 import { sosService } from '../services/sosService';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
@@ -60,37 +71,47 @@ export const HomeScreen: React.FC = () => {
         message={mockBannerMessage}
       />
 
-      <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Top Greeting Header (183014.png + 183905.png) */}
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
+        {/* Top Greeting Header matching reference mockups */}
         <View style={styles.headerRow}>
           <View style={styles.headerLeft}>
-            <Text style={styles.locationSub}>
-              {!hasLocationPermission
-                ? 'Manual Origin Mode (GPS Denied)'
-                : gpsProviderOff
-                ? 'GPS Off — Fallback Anchor'
-                : routeState.origin?.name || 'Kolkata, West Bengal'}
-            </Text>
+            <View style={styles.locationRow}>
+              <LocationPinIcon size={13} color={colors.teal} />
+              <Text style={styles.locationSub} numberOfLines={1}>
+                {!hasLocationPermission
+                  ? 'Manual Origin Mode (GPS Denied)'
+                  : gpsProviderOff
+                  ? 'GPS Off — Fallback Anchor'
+                  : routeState.origin?.name || 'Kolkata, West Bengal'}
+              </Text>
+            </View>
             <Text style={styles.greetingTitle}>Hello, Traveller</Text>
           </View>
           <View style={styles.headerRight}>
             <TouchableOpacity
               style={styles.iconCircle}
+              onPress={() => navigation.navigate('EmergencyResources')}
+              accessibilityLabel="Emergency alerts and helplines"
+            >
+              <BellIcon size={18} color={colors.navy} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.iconCircle}
               onPress={() => navigation.navigate('PrivacySettings')}
               accessibilityLabel="Settings and QA checks"
             >
-              <Text style={styles.iconGlyph}>⚙</Text>
+              <SettingsIcon size={18} color={colors.navy} />
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* Active Journey Live Card (183905.png screen 4) */}
+        {/* Active Journey Live Card */}
         {activeJourney && (
           <View style={styles.activeJourneyCard}>
             <View style={styles.activeTopRow}>
               <View style={styles.livePill}>
                 <View style={styles.liveDot} />
-                <Text style={styles.livePillText}>Active Journey Monitoring</Text>
+                <Text style={styles.livePillText}>Active Monitoring</Text>
               </View>
               <TouchableOpacity style={styles.stopJourneyBtn} onPress={stopJourney}>
                 <Text style={styles.stopJourneyText}>End</Text>
@@ -128,14 +149,16 @@ export const HomeScreen: React.FC = () => {
           </View>
         )}
 
-        {/* Search Pill with Audio Shortcut (182848.png + 183905.png) */}
+        {/* Search Pill with Audio Guardian Circle */}
         <View style={styles.searchRow}>
           <TouchableOpacity
             style={styles.searchPill}
             onPress={() => navigation.navigate('DestinationSearch')}
             activeOpacity={0.85}
           >
-            <Text style={styles.searchIcon}>🔍</Text>
+            <View style={styles.searchIconWrap}>
+              <SearchIcon size={18} color={colors.textSecondary} />
+            </View>
             <View style={styles.searchTextWrap}>
               <Text style={styles.searchPlaceholder} numberOfLines={1}>
                 {routeState.destination?.name
@@ -153,11 +176,49 @@ export const HomeScreen: React.FC = () => {
             onPress={() => navigation.navigate('AudioConsentCapture')}
             accessibilityLabel="Open Audio Guardian"
           >
-            <Text style={styles.micIcon}>🎙</Text>
+            <MicIcon size={20} color={colors.navy} />
           </TouchableOpacity>
         </View>
 
-        {/* Hero SOS Button with Soft Multi-Ring Halo (183905.png screen 2) */}
+        {/* Horizontal Filter / Quick Mode Chips matching reference carousel UI */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chipRow}
+        >
+          <TouchableOpacity
+            style={[styles.filterChip, styles.filterChipGold]}
+            onPress={() => navigation.navigate('RouteAlternatives')}
+          >
+            <RouteIcon size={14} color={colors.navy} />
+            <Text style={styles.filterChipTextDark}>Safe Routes</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.filterChip}
+            onPress={() =>
+              navigation.navigate('ReviewInsights', {
+                locationId: 'kmc_ward_063_park_street',
+                areaName: routeState.destination?.name || 'Park Street Corridor',
+              })
+            }
+          >
+            <Text style={styles.filterChipText}>Review NLP</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.filterChip}
+            onPress={() => navigation.navigate('AudioConsentCapture')}
+          >
+            <Text style={styles.filterChipText}>Audio Check</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.filterChip}
+            onPress={() => navigation.navigate('EmergencyResources')}
+          >
+            <Text style={styles.filterChipText}>1091 • 112</Text>
+          </TouchableOpacity>
+        </ScrollView>
+
+        {/* Hero SOS Button with Soft Multi-Ring Halo */}
         <View style={styles.sosHeroSection}>
           <View style={styles.sosHaloOuter}>
             <View style={styles.sosHaloInner}>
@@ -167,7 +228,7 @@ export const HomeScreen: React.FC = () => {
                 activeOpacity={0.85}
                 accessibilityLabel="Open SOS preview and confirmation"
               >
-                <Text style={styles.sosAlertMark}>!</Text>
+                <ShieldAlertIcon size={26} color="#FFFFFF" />
                 <Text style={styles.sosMainLabel}>SOS</Text>
               </TouchableOpacity>
             </View>
@@ -175,12 +236,15 @@ export const HomeScreen: React.FC = () => {
           <Text style={styles.sosCaption}>TAP FOR SOS PREVIEW & CONFIRM</Text>
         </View>
 
-        {/* 2x2 Pastel Quick Action Grid (183905.png + 183040.png) */}
+        {/* 2x2 Quick Action Cards */}
         <View style={styles.gridRow}>
           <TouchableOpacity
             style={[styles.quickTile, { backgroundColor: colors.pastelBlue }]}
             onPress={() => navigation.navigate('RouteAlternatives')}
           >
+            <View style={[styles.tileBadgeIcon, { backgroundColor: '#FFFFFF' }]}>
+              <RouteIcon size={17} color={colors.pastelBlueText} />
+            </View>
             <Text style={[styles.quickTitle, { color: colors.navy }]}>Safe Routes</Text>
             <Text style={styles.quickSub}>Compare up to 3 paths</Text>
           </TouchableOpacity>
@@ -188,6 +252,9 @@ export const HomeScreen: React.FC = () => {
             style={[styles.quickTile, { backgroundColor: colors.pastelPeach }]}
             onPress={() => navigation.navigate('AudioConsentCapture')}
           >
+            <View style={[styles.tileBadgeIcon, { backgroundColor: '#FFFFFF' }]}>
+              <MicIcon size={17} color={colors.pastelPeachText} />
+            </View>
             <Text style={[styles.quickTitle, { color: colors.navy }]}>Audio Guardian</Text>
             <Text style={styles.quickSub}>User-started cue check</Text>
           </TouchableOpacity>
@@ -203,6 +270,9 @@ export const HomeScreen: React.FC = () => {
               })
             }
           >
+            <View style={[styles.tileBadgeIcon, { backgroundColor: '#FFFFFF' }]}>
+              <LocationPinIcon size={17} color={colors.pastelMintText} />
+            </View>
             <Text style={[styles.quickTitle, { color: colors.navy }]}>Review Insights</Text>
             <Text style={styles.quickSub}>Kolkata ABSA perceptions</Text>
           </TouchableOpacity>
@@ -210,22 +280,30 @@ export const HomeScreen: React.FC = () => {
             style={[styles.quickTile, { backgroundColor: colors.surface }]}
             onPress={() => navigation.navigate('EmergencyResources')}
           >
+            <View style={[styles.tileBadgeIcon, { backgroundColor: colors.pastelBlue }]}>
+              <ShieldIcon size={17} color={colors.navy} />
+            </View>
             <Text style={[styles.quickTitle, { color: colors.navy }]}>Emergency Help</Text>
             <Text style={styles.quickSub}>1091 • 112 • Verified POIs</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Deep Navy Trusted Contacts Banner (183905.png screen 2) */}
+        {/* Deep Navy Trusted Contacts Banner */}
         <TouchableOpacity
           style={styles.navyBanner}
           onPress={() => navigation.navigate('EmergencyResources')}
           activeOpacity={0.9}
         >
-          <View>
-            <Text style={styles.navyBannerTitle}>Trusted Contacts</Text>
-            <Text style={styles.navyBannerSub}>
-              {contacts.length} configured guardians • Verified 24/7 helplines
-            </Text>
+          <View style={styles.navyBannerLeft}>
+            <View style={styles.navyIconWell}>
+              <UsersIcon size={20} color="#FFFFFF" />
+            </View>
+            <View>
+              <Text style={styles.navyBannerTitle}>Trusted Contacts</Text>
+              <Text style={styles.navyBannerSub}>
+                {contacts.length} configured guardians • Verified 24/7 helplines
+              </Text>
+            </View>
           </View>
           <Text style={styles.navyBannerArrow}>›</Text>
         </TouchableOpacity>
@@ -326,7 +404,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: spacing.lg,
-    paddingBottom: 24,
+    paddingBottom: 100,
   },
   headerRow: {
     flexDirection: 'row',
@@ -338,13 +416,19 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: spacing.sm,
   },
+  locationRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
   locationSub: {
     ...typography.caption,
     color: colors.textSecondary,
     fontWeight: '600',
+    flexShrink: 1,
   },
   greetingTitle: {
-    ...typography.h1,
+    ...typography.hero,
     color: colors.navy,
     marginTop: 2,
   },
@@ -361,10 +445,10 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  iconGlyph: {
-    fontSize: 18,
-    color: colors.navy,
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    elevation: 2,
   },
   activeJourneyCard: {
     backgroundColor: colors.surface,
@@ -488,10 +572,13 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderWidth: 1,
     borderColor: colors.border,
-    minHeight: 52,
+    minHeight: 54,
+    shadowColor: '#000',
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
   },
-  searchIcon: {
-    fontSize: 16,
+  searchIconWrap: {
     marginRight: 10,
   },
   searchTextWrap: {
@@ -507,17 +594,47 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   micCircle: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowRadius: 6,
+    elevation: 2,
   },
-  micIcon: {
-    fontSize: 20,
+  chipRow: {
+    gap: 8,
+    paddingBottom: spacing.sm,
+  },
+  filterChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: spacing.radiusPill,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  filterChipGold: {
+    backgroundColor: colors.goldPill,
+    borderColor: colors.goldPill,
+  },
+  filterChipText: {
+    ...typography.caption,
+    fontWeight: '700',
+    color: colors.textPrimary,
+  },
+  filterChipTextDark: {
+    ...typography.caption,
+    fontWeight: '800',
+    color: colors.navy,
   },
   sosHeroSection: {
     alignItems: 'center',
@@ -575,12 +692,20 @@ const styles = StyleSheet.create({
   },
   quickTile: {
     flex: 1,
-    borderRadius: spacing.radiusMd,
+    borderRadius: spacing.radiusLg,
     padding: spacing.md,
     borderWidth: 1,
     borderColor: colors.border,
-    minHeight: 74,
+    minHeight: 92,
     justifyContent: 'center',
+  },
+  tileBadgeIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 8,
   },
   quickTitle: {
     ...typography.bodyMedium,
@@ -595,11 +720,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     backgroundColor: colors.navy,
-    borderRadius: spacing.radiusMd,
+    borderRadius: spacing.radiusLg,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     marginTop: spacing.md,
-    minHeight: 62,
+    minHeight: 68,
+    shadowColor: colors.navy,
+    shadowOpacity: 0.16,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  navyBannerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    flex: 1,
+  },
+  navyIconWell: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.14)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   navyBannerTitle: {
     ...typography.h3,

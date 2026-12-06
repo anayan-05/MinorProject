@@ -18,6 +18,7 @@ import { EvidenceCoverageIndicator } from '../components/EvidenceCoverageIndicat
 import { AmenityStatusChip } from '../components/AmenityStatusChip';
 import { WarningAlert } from '../components/WarningAlert';
 import { MockBanner } from '../components/MockBanner';
+import { LocationPinIcon, SlidersIcon } from '../components/AppIcons';
 import { RouteItem } from '../types/api';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
@@ -60,16 +61,22 @@ export const RouteAlternativesScreen: React.FC = () => {
         message={mockBannerMessage}
       />
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {/* Top Destination Pill */}
         <TouchableOpacity
           style={styles.topDestBar}
           onPress={() => navigation.navigate('DestinationSearch')}
         >
-          <Text style={styles.topDestText} numberOfLines={1}>
-            📍 {routeState.origin?.name} → {routeState.destination?.name}
-          </Text>
-          <Text style={styles.editText}>Edit</Text>
+          <View style={styles.topDestLeft}>
+            <LocationPinIcon size={15} color={colors.teal} />
+            <Text style={styles.topDestText} numberOfLines={1}>
+              {routeState.origin?.name} → {routeState.destination?.name}
+            </Text>
+          </View>
+          <View style={styles.editBadge}>
+            <SlidersIcon size={14} color={colors.navy} />
+            <Text style={styles.editText}>Edit</Text>
+          </View>
         </TouchableOpacity>
 
         {/* Interactive Map */}
@@ -82,16 +89,19 @@ export const RouteAlternativesScreen: React.FC = () => {
           selectedRouteId={routeState.selectedRouteId}
           nearbyPlaces={nearbyPlaces}
           onSelectRoute={selectRoute}
-          height={185}
+          height={210}
         />
 
-        {/* Sheet Header (183905.png screen 3) */}
-        <View style={styles.sheetHeader}>
-          <Text style={styles.sheetTitle}>Routes for you</Text>
-          <Text style={styles.sheetCount}>
-            {routeState.routes.length} distinct{' '}
-            {routeState.routes.length === 1 ? 'route' : 'routes'} found
-          </Text>
+        {/* Rounded Bottom Sheet Header Container (01.40.53 (2).jpeg screen 3) */}
+        <View style={styles.sheetContainer}>
+          <View style={styles.sheetHandle} />
+          <View style={styles.sheetHeader}>
+            <Text style={styles.sheetTitle}>Routes for you</Text>
+            <Text style={styles.sheetCount}>
+              {routeState.routes.length} distinct{' '}
+              {routeState.routes.length === 1 ? 'route' : 'routes'} found
+            </Text>
+          </View>
         </View>
 
         {routeState.isLoading && (
@@ -207,7 +217,7 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: spacing.lg,
-    paddingBottom: 32,
+    paddingBottom: 100,
   },
   topDestBar: {
     flexDirection: 'row',
@@ -220,25 +230,62 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     marginBottom: spacing.xs,
+    shadowColor: '#000',
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 2,
+  },
+  topDestLeft: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginRight: spacing.sm,
   },
   topDestText: {
     ...typography.caption,
     fontWeight: '700',
     color: colors.navy,
     flex: 1,
-    marginRight: spacing.sm,
+  },
+  editBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.warmCream,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: spacing.radiusPill,
   },
   editText: {
     ...typography.caption,
     fontWeight: '700',
-    color: colors.tealDark,
+    color: colors.navy,
+  },
+  sheetContainer: {
+    backgroundColor: colors.surface,
+    borderRadius: spacing.radiusLg,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.xs,
+    marginTop: spacing.md,
+    marginBottom: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  sheetHandle: {
+    width: 38,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.borderStrong,
+    alignSelf: 'center',
+    marginBottom: spacing.xs,
   },
   sheetHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'baseline',
-    marginTop: spacing.md,
-    marginBottom: spacing.sm,
+    paddingVertical: spacing.xs,
   },
   sheetTitle: {
     ...typography.h2,

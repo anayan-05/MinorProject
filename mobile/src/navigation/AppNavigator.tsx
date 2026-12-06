@@ -19,27 +19,35 @@ import { PrivacySettingsScreen } from '../screens/PrivacySettingsScreen';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 import { spacing } from '../theme/spacing';
+import { HomeIcon, RouteIcon, ShieldIcon, SettingsIcon } from '../components/AppIcons';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 /**
- * Floating dark capsule navigation bar inspired by design references (183014.png & 183905.png)
+ * Floating obsidian capsule navigation bar with warm gold active pill
+ * matching the reference UI/UX mockups.
  */
 const FloatingCapsuleTabBar: React.FC<BottomTabBarProps> = ({
   state,
   descriptors,
   navigation,
 }) => {
-  const icons: Record<string, string> = {
-    HomeMap: '⌂',
-    RoutesTab: '⛗',
-    EmergencyTab: '✚',
-    SettingsTab: '⚙',
+  const renderIcon = (routeName: string, iconColor: string) => {
+    switch (routeName) {
+      case 'HomeMap':
+        return <HomeIcon size={18} color={iconColor} />;
+      case 'RoutesTab':
+        return <RouteIcon size={18} color={iconColor} />;
+      case 'EmergencyTab':
+        return <ShieldIcon size={18} color={iconColor} />;
+      default:
+        return <SettingsIcon size={18} color={iconColor} />;
+    }
   };
 
   return (
-    <View style={styles.tabOuter}>
+    <View style={styles.tabOuter} pointerEvents="box-none">
       <View style={styles.tabCapsule}>
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
@@ -62,16 +70,18 @@ const FloatingCapsuleTabBar: React.FC<BottomTabBarProps> = ({
             <TouchableOpacity
               key={route.key}
               accessibilityRole="button"
+              accessibilityLabel={label}
               accessibilityState={isFocused ? { selected: true } : {}}
               onPress={onPress}
-              style={[styles.tabItem, isFocused && styles.tabItemActive]}
+              activeOpacity={0.85}
+              style={[styles.tabItem, isFocused ? styles.tabItemActive : styles.tabItemIdle]}
             >
-              <Text style={[styles.tabIcon, isFocused && styles.tabIconActive]}>
-                {icons[route.name] || '•'}
-              </Text>
-              <Text style={[styles.tabLabel, isFocused && styles.tabLabelActive]}>
-                {label}
-              </Text>
+              {renderIcon(route.name, isFocused ? colors.navy : '#E5E7EB')}
+              {isFocused && (
+                <Text style={styles.tabLabelActive} numberOfLines={1}>
+                  {label}
+                </Text>
+              )}
             </TouchableOpacity>
           );
         })}
@@ -179,49 +189,48 @@ export const AppNavigator = () => {
 
 const styles = StyleSheet.create({
   tabOuter: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 14,
     backgroundColor: 'transparent',
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.sm,
-    paddingTop: spacing.xs,
   },
   tabCapsule: {
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     backgroundColor: colors.navCapsule,
     borderRadius: spacing.radiusPill,
     padding: 6,
+    gap: 6,
     shadowColor: '#000',
-    shadowOpacity: 0.18,
-    shadowRadius: 10,
-    elevation: 8,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.24,
+    shadowRadius: 16,
+    elevation: 12,
   },
   tabItem: {
-    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10,
     borderRadius: spacing.radiusPill,
-    gap: 5,
-    minHeight: 44,
+    minHeight: 46,
+  },
+  tabItemIdle: {
+    flex: 1,
+    backgroundColor: '#22262F',
+    paddingHorizontal: 10,
   },
   tabItemActive: {
+    flex: 1.85,
     backgroundColor: colors.goldPill,
-  },
-  tabIcon: {
-    fontSize: 15,
-    color: colors.navCapsuleInactive,
-    fontWeight: '700',
-  },
-  tabIconActive: {
-    color: colors.navy,
-  },
-  tabLabel: {
-    ...typography.caption,
-    fontSize: 11,
-    fontWeight: '700',
-    color: colors.navCapsuleInactive,
+    paddingHorizontal: 14,
+    gap: 6,
   },
   tabLabelActive: {
+    ...typography.caption,
+    fontSize: 12,
+    fontWeight: '800',
     color: colors.navy,
   },
 });

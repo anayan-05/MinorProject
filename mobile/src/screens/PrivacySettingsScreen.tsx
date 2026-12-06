@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useApp } from '../context/AppContext';
 import { apiClient } from '../services/apiClient';
+import { LockIcon, ServerIcon, ShieldIcon, SlidersIcon } from '../components/AppIcons';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 import { spacing } from '../theme/spacing';
@@ -51,13 +52,32 @@ export const PrivacySettingsScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.screenTitle}>Settings & Privacy</Text>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {/* Profile / Engine Summary Header matching 01.40.53 (3).jpeg screen 3 */}
+        <View style={styles.profileCard}>
+          <View style={styles.profileAvatar}>
+            <ShieldIcon size={24} color={colors.navy} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.screenTitle}>PathPilot Traveller</Text>
+            <Text style={styles.profileSub}>
+              Kolkata Companion • {isMockMode ? 'Mock Mode' : 'Live Local Backend'}
+            </Text>
+          </View>
+          <View style={[styles.modeBadge, !isMockMode && styles.modeBadgeLive]}>
+            <Text style={[styles.modeBadgeText, !isMockMode && styles.modeBadgeTextLive]}>
+              {isMockMode ? 'MOCK' : 'LIVE'}
+            </Text>
+          </View>
+        </View>
 
         {/* BACKEND & USB DEBUGGING */}
         <Text style={styles.groupHeader}>BACKEND & USB DEBUGGING</Text>
         <View style={styles.card}>
           <View style={styles.row}>
+            <View style={[styles.rowIconWell, { backgroundColor: colors.pastelBlue }]}>
+              <ServerIcon size={17} color={colors.pastelBlueText} />
+            </View>
             <View style={{ flex: 1, marginRight: 12 }}>
               <Text style={styles.itemTitle}>Synthetic Mock Mode (is_mock: true)</Text>
               <Text style={styles.itemSub}>
@@ -74,10 +94,17 @@ export const PrivacySettingsScreen: React.FC = () => {
 
           <View style={styles.divider} />
 
-          <Text style={styles.itemTitle}>Local Backend Endpoint</Text>
-          <Text style={styles.itemSub}>
-            Over USB debugging run: adb reverse tcp:8000 tcp:8000
-          </Text>
+          <View style={styles.rowHeaderWrap}>
+            <View style={[styles.rowIconWell, { backgroundColor: colors.pastelMint }]}>
+              <SlidersIcon size={17} color={colors.tealDark} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.itemTitle}>Local Backend Endpoint</Text>
+              <Text style={styles.itemSub}>
+                Over USB debugging run: adb reverse tcp:8000 tcp:8000
+              </Text>
+            </View>
+          </View>
           <TextInput
             style={styles.input}
             value={urlInput}
@@ -152,6 +179,12 @@ export const PrivacySettingsScreen: React.FC = () => {
         {/* PRIVACY & ATTRIBUTION */}
         <Text style={styles.groupHeader}>PRIVACY & ATTRIBUTION</Text>
         <View style={styles.card}>
+          <View style={styles.privacyHeaderRow}>
+            <View style={[styles.rowIconWell, { backgroundColor: colors.tealLight }]}>
+              <LockIcon size={17} color={colors.tealDark} />
+            </View>
+            <Text style={styles.itemTitle}>Safety & Privacy Guarantees</Text>
+          </View>
           <Text style={styles.privacyLine}>
             • Zero covert audio recording; RAM buffers are zeroed immediately after inference.
           </Text>
@@ -190,12 +223,69 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: spacing.lg,
-    paddingBottom: 40,
+    paddingBottom: 100,
+  },
+  profileCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: colors.surface,
+    borderRadius: spacing.radiusLg,
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginBottom: spacing.md,
+  },
+  profileAvatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: colors.pastelBlue,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profileSub: {
+    ...typography.caption,
+    color: colors.textSecondary,
+    marginTop: 2,
+  },
+  modeBadge: {
+    backgroundColor: colors.goldSoft,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: spacing.radiusPill,
+  },
+  modeBadgeLive: {
+    backgroundColor: colors.tealLight,
+  },
+  modeBadgeText: {
+    ...typography.badge,
+    color: '#92400E',
+  },
+  modeBadgeTextLive: {
+    color: colors.tealDark,
+  },
+  rowIconWell: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 10,
+  },
+  rowHeaderWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 4,
+  },
+  privacyHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: spacing.sm,
   },
   screenTitle: {
-    ...typography.h1,
+    ...typography.h3,
     color: colors.navy,
-    marginBottom: spacing.md,
   },
   groupHeader: {
     ...typography.badge,
