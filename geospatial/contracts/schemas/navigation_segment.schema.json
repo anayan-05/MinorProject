@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PathPilot Navigation Segment Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "segment_id",
+    "location_id",
+    "corridor_id",
+    "coordinates_wgs84",
+    "geometry",
+    "length_m",
+    "score",
+    "interpretation",
+    "components",
+    "evidence_coverage",
+    "uncertainty",
+    "source_timestamps",
+    "nlp_aspects",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0.0" },
+    "segment_id": { "type": "string", "pattern": "^[a-z]+:[0-9]+:[0-9]+$" },
+    "location_id": { "type": "string", "pattern": "^kolkata_seg_[a-z]+_[0-9]+_[0-9]+$" },
+    "corridor_id": { "type": "string", "pattern": "^kolkata_cor_[a-z0-9_]+$" },
+    "coordinates_wgs84": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "number" }
+    },
+    "geometry": {
+      "type": "object",
+      "required": ["type", "coordinates"],
+      "properties": {
+        "type": { "type": "string", "enum": ["LineString", "MultiLineString"] },
+        "coordinates": { "type": "array" }
+      }
+    },
+    "length_m": { "type": "number", "minimum": 0 },
+    "score": { "type": ["number", "null"], "minimum": 0, "maximum": 100 },
+    "interpretation": {
+      "type": "string",
+      "enum": ["insufficient_evidence", "lower_concern", "moderate_concern", "higher_concern"]
+    },
+    "components": { "type": "object" },
+    "evidence_coverage": { "type": "object" },
+    "uncertainty": { "type": "object" },
+    "source_timestamps": { "type": "object" },
+    "nlp_aspects": { "type": "object" },
+    "limitations": { "type": "array", "minItems": 1, "items": { "type": "string" } }
+  }
+}
