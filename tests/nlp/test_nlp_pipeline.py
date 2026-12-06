@@ -15,6 +15,8 @@ from ml.nlp.preprocess import (
     deduplicate_records,
     grouped_train_val_split,
     parse_semeval2014_restaurant_xml,
+    parse_semeval2016_restaurant_xml,
+    parse_sentihood_json,
     validate_annotation_df,
 )
 
@@ -186,5 +188,60 @@ def test_trained_model_inference_if_present() -> None:
         assert res["sentiment"] in POLARITIES
         assert 0.0 <= res["confidence"] <= 1.0
         assert "safety_score" not in res
+
+
+def test_parse_sentihood_json_target_resolution_and_mapping(tmp_path: Path) -> None:
+    import json
+
+    sample_json = tmp_path / "sentihood_sample.json"
+    sample_json.write_text(
+        json.dumps(
+            [
+                {
+                    "id": 10,
+                    "text": "LOCATION1 is very safe with easy tube access, unlike LOCATION2.",
+                    "opinions": [
+                        {"aspect": "safety", "sentiment": "Positive", "target_entity": "LOCATION1"},
+                        {
+                            "aspect": "transit-location",
+                            "sentiment": "Positive",
+                            "target_entity": "LOCATION1",
+                        },
+                        {"aspect": "quiet", "sentiment": "Negative", "target_entity": "LOCATION2"},
+                    ],
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
+    df, stats = parse_sentihood_json(sample_json, source_id="unit_sentihood")
+    assert stats.total_sentences == 1
+    assert stats.kept_entries == 2  # 'quiet' excluded
+    assert set(df["aspect"]) == {"general_environment", "transport_access"}
+    assert set(df["source_aspect"]) == {"safety", "transit-location"}
+    assert "LOCATION1" not in df.loc[0, "text"]
+    assert "this area" in df.loc[0, "text"]
+
+
+def test_parse_semeval2016_xml(tmp_path: Path) -> None:
+    sample_xml = tmp_path / "se16.xml"
+    sample_xml.write_text(
+        """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Reviews><Review rid="1"><sentences>
+  <sentence id="1:0">
+    <text>Service was quick and polite.</text>
+    <Opinions>
+      <Opinion category="SERVICE#GENERAL" polarity="positive"/>
+    </Opinions>
+  </sentence>
+</sentences></Review></Reviews>
+""",
+        encoding="utf-8",
+    )
+    df, stats = parse_semeval2016_restaurant_xml(sample_xml, source_id="unit_se16")
+    assert stats.kept_entries == 1
+    assert df.loc[0, "aspect"] == "service"
+    assert df.loc[0, "sentiment"] == "positive"
+
 
 

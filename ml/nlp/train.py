@@ -33,7 +33,7 @@ from transformers import (
 )
 
 from ml.nlp.labels import ID_TO_POLARITY, POLARITIES, POLARITY_TO_ID
-from ml.nlp.preprocess import prepare_semeval2014_splits
+from ml.nlp.preprocess import prepare_semeval2014_splits, prepare_stage2_multidomain_splits
 
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
@@ -47,12 +47,15 @@ def set_seed(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
-def _load_hf_tokenizer_and_model(model_name: str, num_labels: int) -> Tuple[Any, Any]:
-    """Load tokenizer and model, preferring local HF cache if offline."""
+def _load_hf_tokenizer_and_model(
+    model_name: str, num_labels: int, init_checkpoint: Optional[Path] = None
+) -> Tuple[Any, Any]:
+    """Load tokenizer and model, preferring local HF cache or warm-start checkpoint."""
+    source = str(init_checkpoint) if (init_checkpoint and init_checkpoint.exists()) else model_name
     try:
-        tok = AutoTokenizer.from_pretrained(model_name, local_files_only=True)
+        tok = AutoTokenizer.from_pretrained(source, local_files_only=True)
         mod = AutoModelForSequenceClassification.from_pretrained(
-            model_name,
+            source,
             num_labels=num_labels,
             id2label=ID_TO_POLARITY,
             label2id=POLARITY_TO_ID,
@@ -60,9 +63,9 @@ def _load_hf_tokenizer_and_model(model_name: str, num_labels: int) -> Tuple[Any,
         )
         return tok, mod
     except OSError:
-        tok = AutoTokenizer.from_pretrained(model_name)
+        tok = AutoTokenizer.from_pretrained(source)
         mod = AutoModelForSequenceClassification.from_pretrained(
-            model_name,
+            source,
             num_labels=num_labels,
             id2label=ID_TO_POLARITY,
             label2id=POLARITY_TO_ID,
@@ -285,6 +288,9 @@ def train_and_evaluate(
     seed: int = 42,
     use_class_weights: bool = True,
     freeze_bottom_layers: Optional[int] = None,
+    init_checkpoint: Optional[Path] = None,
+    extra_test_sets: Optional[Dict[str, pd.DataFrame]] = None,
+    model_version: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Train RoBERTa ABSA model for N epochs, log per-epoch stats, and evaluate test once."""
     set_seed(seed)
@@ -296,7 +302,9 @@ def train_and_evaluate(
         # on GPU (e.g. Colab T4), default to full fine-tuning (0 frozen layers).
         freeze_bottom_layers = 5 if device.type == "cpu" else 0
 
-    tokenizer, model = _load_hf_tokenizer_and_model(model_name, num_labels=len(POLARITIES))
+    tokenizer, model = _load_hf_tokenizer_and_model(
+        model_name, num_labels=len(POLARITIES), init_checkpoint=init_checkpoint
+    )
     model = model.to(device)
     trainable_params, total_params = _apply_layer_freezing(model, freeze_bottom_layers)
     print(
@@ -433,12 +441,34 @@ def train_and_evaluate(
                 flush=True,
             )
 
-    # Reload best saved model for single evaluation on untouched held-out test set
+    # Reload best saved model for single evaluation on untouched held-out test set(s)
     best_model = AutoModelForSequenceClassification.from_pretrained(str(output_dir)).to(device)
     test_loss, test_metrics, test_preds, test_confs = evaluate_loader(
         best_model, test_loader, device, loss_fn, aspects=test_df["aspect"].tolist()
     )
+    if "source_aspect" in test_df.columns:
+        source_metrics = compute_metrics_bundle(
+            test_labels, test_preds, aspects=test_df["source_aspect"].tolist()
+        )
+        test_metrics["per_source_aspect"] = source_metrics["per_aspect"]
     error_examples = build_error_analysis(test_df, test_preds, test_confs, top_n=15)
+
+    extra_test_results: Dict[str, Any] = {}
+    if extra_test_sets:
+        for tname, tdf in extra_test_sets.items():
+            tlabels = [POLARITY_TO_ID[s] for s in tdf["sentiment"]]
+            tds = ABSADataset(
+                tdf["text"].tolist(), tdf["aspect"].tolist(), tlabels, tokenizer, max_length
+            )
+            tloader = DataLoader(tds, batch_size=batch_size, shuffle=False, collate_fn=collator)
+            tloss, tmetrics, _, _ = evaluate_loader(
+                best_model, tloader, device, loss_fn, aspects=tdf["aspect"].tolist()
+            )
+            extra_test_results[tname] = {
+                "rows": len(tdf),
+                "test_loss": tloss,
+                "metrics": tmetrics,
+            }
 
     # CPU smoke test timing on reloaded model
     best_cpu_model = best_model.to(torch.device("cpu"))
@@ -461,7 +491,8 @@ def train_and_evaluate(
     summary = {
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "model_name": model_name,
-        "model_version": f"pathpilot-{model_name}-absa-v1.0.0",
+        "model_version": model_version or f"pathpilot-{model_name}-absa-v1.0.0",
+        "init_checkpoint": str(init_checkpoint) if init_checkpoint else None,
         "device": str(device),
         "seed": seed,
         "epochs": epochs,
@@ -487,6 +518,7 @@ def train_and_evaluate(
         "epoch_history": epoch_history,
         "test_loss": test_loss,
         "test_metrics": test_metrics,
+        "extra_test_results": extra_test_results,
         "error_analysis_top15": error_examples,
         "cpu_smoke_test": {
             "latency_ms": smoke_ms,
@@ -503,26 +535,42 @@ def train_and_evaluate(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Train PathPilot RoBERTa ABSA model.")
+    parser.add_argument("--stage", choices=["stage1", "stage2"], default="stage2")
     parser.add_argument("--model-name", default="distilroberta-base")
     parser.add_argument("--epochs", type=int, default=10)
     parser.add_argument("--batch-size", type=int, default=32)
-    parser.add_argument("--lr", type=float, default=5e-5)
+    parser.add_argument("--lr", type=float, default=3e-5)
     parser.add_argument("--max-length", type=int, default=96)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--freeze-bottom-layers", type=int, default=None)
-    parser.add_argument("--raw-dir", type=Path, default=Path("data/raw/nlp/semeval2014"))
+    parser.add_argument("--init-checkpoint", type=Path, default=None)
+    parser.add_argument("--raw-dir", type=Path, default=Path("data/raw/nlp"))
     parser.add_argument("--processed-dir", type=Path, default=Path("data/processed/nlp"))
     parser.add_argument(
         "--output-dir", type=Path, default=Path("artifacts/models/pathpilot-roberta-absa")
     )
     args = parser.parse_args()
 
-    prep_info = prepare_semeval2014_splits(args.raw_dir, args.processed_dir, seed=args.seed)
-    print("Prepared dataset splits:", json.dumps(prep_info, indent=2), flush=True)
-
-    train_df = pd.read_csv(prep_info["train_path"])
-    val_df = pd.read_csv(prep_info["val_path"])
-    test_df = pd.read_csv(prep_info["test_path"])
+    if args.stage == "stage1":
+        raw_se14 = args.raw_dir / "semeval2014" if (args.raw_dir / "semeval2014").exists() else args.raw_dir
+        prep_info = prepare_semeval2014_splits(raw_se14, args.processed_dir, seed=args.seed)
+        print("Prepared Stage 1 dataset splits:", json.dumps(prep_info, indent=2), flush=True)
+        train_df = pd.read_csv(prep_info["train_path"])
+        val_df = pd.read_csv(prep_info["val_path"])
+        test_df = pd.read_csv(prep_info["test_path"])
+        extra_tests = None
+        m_ver = f"pathpilot-{args.model_name}-absa-v1.0.0"
+    else:
+        prep_info = prepare_stage2_multidomain_splits(args.raw_dir, args.processed_dir, seed=args.seed)
+        print("Prepared Stage 2 multi-domain splits:", json.dumps(prep_info, indent=2), flush=True)
+        train_df = pd.read_csv(prep_info["train_path"])
+        val_df = pd.read_csv(prep_info["val_path"])
+        test_df = pd.read_csv(prep_info["sentihood_test_path"])
+        extra_tests = {
+            "semeval2014_gold_test": pd.read_csv(prep_info["semeval2014_test_path"]),
+            "semeval2016_gold_test": pd.read_csv(prep_info["semeval2016_test_path"]),
+        }
+        m_ver = f"pathpilot-{args.model_name}-absa-v2.0.0"
 
     summary = train_and_evaluate(
         train_df=train_df,
@@ -536,8 +584,13 @@ def main() -> None:
         max_length=args.max_length,
         seed=args.seed,
         freeze_bottom_layers=args.freeze_bottom_layers,
+        init_checkpoint=args.init_checkpoint,
+        extra_test_sets=extra_tests,
+        model_version=m_ver,
     )
-    print("Final held-out test metrics:", json.dumps(summary["test_metrics"], indent=2), flush=True)
+    print("Final held-out primary test metrics:", json.dumps(summary["test_metrics"], indent=2), flush=True)
+    if summary.get("extra_test_results"):
+        print("Extra held-out test metrics:", json.dumps(summary["extra_test_results"], indent=2), flush=True)
 
 
 if __name__ == "__main__":
