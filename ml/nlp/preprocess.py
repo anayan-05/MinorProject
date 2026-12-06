@@ -1,15 +1,21 @@
-"""Preprocessing, privacy anonymisation, SemEval-2014 parsing, and leakage-safe splitting.
+"""Preprocessing, privacy anonymisation, multi-dataset parsing, and leakage-safe splitting.
 
 Owner: Anayan (feature/nlp-model)
+Supports:
+- PathPilot review annotation CSV template
+- SemEval-2014 Task 4 Restaurants XML
+- SemEval-2016 Task 5 Restaurants SB1 XML
+- SentiHood (COLING 2016, CC BY 4.0) Urban Neighbourhood JSON
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 import defusedxml.ElementTree as ET
 import pandas as pd
@@ -19,6 +25,8 @@ from ml.nlp.labels import (
     PATHPILOT_ASPECTS,
     POLARITIES,
     SEMEVAL_2014_RESTAURANT_ASPECTS,
+    SEMEVAL_2016_TO_SEMEVAL_2014_ASPECT,
+    SENTIHOOD_TO_PATHPILOT_ASPECT,
 )
 
 REQUIRED_ANNOTATION_COLUMNS: List[str] = [
@@ -58,11 +66,7 @@ _TITLED_NAME_RE = re.compile(
 
 
 def anonymise_text(text: str) -> Tuple[str, bool]:
-    """Redact common PII patterns from review text.
-
-    Returns:
-        (cleaned_text, was_modified)
-    """
+    """Redact common PII patterns from review text."""
     if not isinstance(text, str):
         return "", False
     cleaned = text
@@ -107,10 +111,7 @@ def validate_annotation_df(
     allowed_aspects: Sequence[str] = PATHPILOT_ASPECTS,
     require_anonymised: bool = True,
 ) -> List[str]:
-    """Validate DataFrame schema and field constraints against the annotation template.
-
-    Returns a list of validation error strings (empty list if valid).
-    """
+    """Validate DataFrame schema and field constraints against the annotation template."""
     errors: List[str] = []
     missing_cols = [c for c in REQUIRED_ANNOTATION_COLUMNS if c not in df.columns]
     if missing_cols:
@@ -195,7 +196,6 @@ def find_cross_split_near_duplicates(
         for j, gb in enumerate(grams_b):
             if not gb:
                 continue
-            # Fast length-ratio bound before computing Jaccard
             if min(len(ga), len(gb)) / max(len(ga), len(gb)) < threshold:
                 continue
             sim = jaccard_similarity(ga, gb)
@@ -211,6 +211,8 @@ def remove_cross_split_text_leakage(
     threshold: float = 0.90,
 ) -> Tuple[pd.DataFrame, int]:
     """Remove rows from train_df whose text is an exact/near-duplicate of other_df."""
+    if train_df.empty or other_df.empty:
+        return train_df.reset_index(drop=True), 0
     other_norms = set(other_df[text_col].astype(str).map(normalize_text))
     train_norms = train_df[text_col].astype(str).map(normalize_text)
     exact_mask = train_norms.isin(other_norms)
@@ -262,6 +264,8 @@ def assert_no_split_leakage(
         for idx_b in range(idx_a + 1, len(names)):
             name_a, name_b = names[idx_a], names[idx_b]
             df_a, df_b = splits[name_a], splits[name_b]
+            if df_a.empty or df_b.empty:
+                continue
 
             groups_a = set(df_a[group_col].astype(str))
             groups_b = set(df_b[group_col].astype(str))
@@ -348,6 +352,7 @@ def parse_semeval2014_restaurant_xml(
                     "group_id": f"{source_id}:{sent_id}",
                     "text": cleaned_text,
                     "aspect": category,
+                    "source_aspect": category,
                     "sentiment": polarity,
                     "evidence_span_start": -1,
                     "evidence_span_end": -1,
@@ -370,11 +375,160 @@ def parse_semeval2014_restaurant_xml(
     return df, stats
 
 
-def download_semeval2014_dataset(output_dir: Path) -> Dict[str, Tuple[Path, str]]:
-    """Download official SemEval-2014 Task 4 XML files via HuggingFace Hub if missing.
+def parse_semeval2016_restaurant_xml(
+    xml_path: Path,
+    source_id: str,
+    collection_date: str = "2016-06-01",
+    drop_conflict: bool = True,
+) -> Tuple[pd.DataFrame, ParseStats]:
+    """Parse SemEval-2016 Task 5 Restaurants SB1 XML (<Opinions><Opinion .../>)."""
+    tree = ET.parse(str(xml_path))
+    root = tree.getroot()
+    rows: List[Dict[str, object]] = []
 
-    Returns mapping of logical key -> (local_path, sha256_hex).
+    total_sentences = 0
+    total_entries = 0
+    excluded_conflict = 0
+    excluded_other = 0
+    pii_redacted = 0
+
+    for sent in root.findall(".//sentence"):
+        total_sentences += 1
+        sent_id = str(sent.attrib.get("id", f"s16_{total_sentences}"))
+        raw_text_el = sent.find("text")
+        raw_text = raw_text_el.text if (raw_text_el is not None and raw_text_el.text) else ""
+        cleaned_text, was_redacted = anonymise_text(raw_text)
+        if was_redacted:
+            pii_redacted += 1
+
+        opinions_el = sent.find("Opinions")
+        if opinions_el is None:
+            continue
+
+        for op_idx, op in enumerate(opinions_el.findall("Opinion")):
+            total_entries += 1
+            raw_cat = str(op.attrib.get("category", "")).strip().upper()
+            polarity = str(op.attrib.get("polarity", "")).strip().lower()
+            mapped_aspect = SEMEVAL_2016_TO_SEMEVAL_2014_ASPECT.get(raw_cat)
+
+            if polarity == "conflict" and drop_conflict:
+                excluded_conflict += 1
+                continue
+            if polarity not in POLARITIES:
+                excluded_other += 1
+                continue
+            if mapped_aspect is None:
+                continue
+
+            rows.append(
+                {
+                    "review_id": f"{source_id}_{sent_id}_{op_idx}",
+                    "location_id": f"semeval16_rest_{sent_id}",
+                    "group_id": f"{source_id}:{sent_id}",
+                    "text": cleaned_text,
+                    "aspect": mapped_aspect,
+                    "source_aspect": raw_cat.lower(),
+                    "sentiment": polarity,
+                    "evidence_span_start": -1,
+                    "evidence_span_end": -1,
+                    "source_id": source_id,
+                    "collection_date": collection_date,
+                    "anonymised": True,
+                    "adjudication_status": "benchmark_gold",
+                }
+            )
+
+    df = pd.DataFrame(rows)
+    stats = ParseStats(
+        total_sentences=total_sentences,
+        total_aspect_entries=total_entries,
+        kept_entries=len(df),
+        excluded_conflict=excluded_conflict,
+        excluded_other_polarity=excluded_other,
+        pii_redacted_rows=pii_redacted,
+    )
+    return df, stats
+
+
+def _resolve_sentihood_locations(text: str, target_entity: str) -> str:
+    """Replace LOCATION1/LOCATION2 placeholders relative to target_entity."""
+    if target_entity == "LOCATION2":
+        resolved = text.replace("LOCATION2", "this area").replace("LOCATION1", "the nearby area")
+    else:
+        resolved = text.replace("LOCATION1", "this area").replace("LOCATION2", "the nearby area")
+    return re.sub(r"\s+", " ", resolved).strip()
+
+
+def parse_sentihood_json(
+    json_path: Path,
+    source_id: str,
+    collection_date: str = "2016-12-01",
+) -> Tuple[pd.DataFrame, ParseStats]:
+    """Parse SentiHood urban-neighbourhood JSON into PathPilot schema.
+
+    Only maps aspects aligned with PathPilot travel/urban context
+    (transit-location -> transport_access; shopping/dining/nightlife -> commercial_activity;
+    safety/general/live -> general_environment). Preserves source_aspect for fine-grained reporting.
     """
+    records = json.loads(json_path.read_text(encoding="utf-8"))
+    rows: List[Dict[str, object]] = []
+
+    total_sentences = len(records)
+    total_entries = 0
+    excluded_other = 0
+    pii_redacted = 0
+
+    for item in records:
+        sent_id = str(item.get("id", "unknown"))
+        raw_text = str(item.get("text", ""))
+        for op_idx, op in enumerate(item.get("opinions", [])):
+            total_entries += 1
+            raw_aspect = str(op.get("aspect", "")).strip().lower()
+            polarity = str(op.get("sentiment", "")).strip().lower()
+            target_entity = str(op.get("target_entity", "LOCATION1")).strip()
+
+            mapped_aspect = SENTIHOOD_TO_PATHPILOT_ASPECT.get(raw_aspect)
+            if mapped_aspect is None or polarity not in POLARITIES:
+                excluded_other += 1
+                continue
+
+            resolved_text = _resolve_sentihood_locations(raw_text, target_entity)
+            cleaned_text, was_redacted = anonymise_text(resolved_text)
+            if was_redacted:
+                pii_redacted += 1
+
+            rows.append(
+                {
+                    "review_id": f"{source_id}_{sent_id}_{op_idx}",
+                    "location_id": f"sentihood_{sent_id}_{target_entity.lower()}",
+                    "group_id": f"{source_id}:{sent_id}",
+                    "text": cleaned_text,
+                    "aspect": mapped_aspect,
+                    "source_aspect": raw_aspect,
+                    "sentiment": polarity,
+                    "evidence_span_start": -1,
+                    "evidence_span_end": -1,
+                    "source_id": source_id,
+                    "collection_date": collection_date,
+                    "anonymised": True,
+                    "adjudication_status": "benchmark_gold",
+                }
+            )
+
+    df = pd.DataFrame(rows)
+    stats = ParseStats(
+        total_sentences=total_sentences,
+        total_aspect_entries=total_entries,
+        kept_entries=len(df),
+        excluded_conflict=0,
+        excluded_other_polarity=excluded_other,
+        pii_redacted_rows=pii_redacted,
+    )
+    return df, stats
+
+
+def download_semeval2014_dataset(output_dir: Path) -> Dict[str, Tuple[Path, str]]:
+    """Download official SemEval-2014 Task 4 XML files via HuggingFace Hub if missing."""
     from huggingface_hub import hf_hub_download
 
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -401,6 +555,52 @@ def download_semeval2014_dataset(output_dir: Path) -> Dict[str, Tuple[Path, str]
     return resolved
 
 
+def download_semeval2016_dataset(output_dir: Path) -> Dict[str, Tuple[Path, str]]:
+    """Download SemEval-2016 Task 5 Restaurants SB1 XML files via HuggingFace Hub if missing."""
+    from huggingface_hub import hf_hub_download
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    targets = {
+        "restaurants_train_sb1": "ABSA16_Restaurants_Train_SB1_v2.xml",
+        "restaurants_test_sb1_gold": "EN_REST_SB1_TEST.xml.gold",
+    }
+    resolved: Dict[str, Tuple[Path, str]] = {}
+    for key, rel_path in targets.items():
+        local_candidate = output_dir / rel_path
+        if not local_candidate.exists():
+            downloaded = hf_hub_download(
+                repo_id="alexcadillon/SemEval2016Task5",
+                filename=rel_path,
+                repo_type="dataset",
+                local_dir=str(output_dir),
+            )
+            local_candidate = Path(downloaded)
+        sha256 = hashlib.sha256(local_candidate.read_bytes()).hexdigest()
+        resolved[key] = (local_candidate, sha256)
+    return resolved
+
+
+def download_sentihood_dataset(output_dir: Path) -> Dict[str, Tuple[Path, str]]:
+    """Download SentiHood JSON splits (COLING 2016, CC BY 4.0) if missing."""
+    import requests
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    resolved: Dict[str, Tuple[Path, str]] = {}
+    for split in ["train", "dev", "test"]:
+        local_candidate = output_dir / f"sentihood-{split}.json"
+        if not local_candidate.exists():
+            url = (
+                "https://raw.githubusercontent.com/HSLCY/ABSA-BERT-pair/"
+                f"master/data/sentihood/sentihood-{split}.json"
+            )
+            resp = requests.get(url, timeout=30)
+            resp.raise_for_status()
+            local_candidate.write_bytes(resp.content)
+        sha256 = hashlib.sha256(local_candidate.read_bytes()).hexdigest()
+        resolved[split] = (local_candidate, sha256)
+    return resolved
+
+
 def prepare_semeval2014_splits(
     raw_dir: Path,
     processed_dir: Path,
@@ -422,7 +622,6 @@ def prepare_semeval2014_splits(
     full_train_df, train_dedup = deduplicate_records(full_train_df)
     test_df, test_dedup = deduplicate_records(test_df)
 
-    # Remove any train rows whose sentence text matches or near-duplicates the untouched test set
     full_train_df, cross_test_removed = remove_cross_split_text_leakage(
         full_train_df, test_df, threshold=0.90
     )
@@ -430,7 +629,6 @@ def prepare_semeval2014_splits(
     train_df, val_df = grouped_train_val_split(
         full_train_df, group_col="group_id", label_col="sentiment", val_size=val_size, seed=seed
     )
-    # Remove any rare cross-sentence near-duplicates between train and val
     train_df, cross_val_removed = remove_cross_split_text_leakage(
         train_df, val_df, threshold=0.90
     )
@@ -463,4 +661,123 @@ def prepare_semeval2014_splits(
         "test_exact_dedup_removed": test_dedup,
         "cross_test_leakage_removed": cross_test_removed,
         "cross_val_leakage_removed": cross_val_removed,
+    }
+
+
+def prepare_stage2_multidomain_splits(
+    raw_nlp_dir: Path,
+    processed_dir: Path,
+    seed: int = 42,
+    semeval_non_neutral_cap: int = 1200,
+) -> Dict[str, object]:
+    """Prepare leakage-verified Stage 2 splits combining SentiHood Urban + SemEval-2014/2016.
+
+    - Primary urban-safety/transit target domain: SentiHood (train / dev / test)
+    - Neutral-calibration & ABSA diversity: SemEval-2016 Task 5 + SemEval-2014 Task 4
+      (all 'neutral' rows retained + deterministic sample of 'positive'/'negative' rows)
+    - Evaluates separately on SentiHood Urban Test, SemEval-2014 Test, and SemEval-2016 Test.
+    """
+    sh_files = download_sentihood_dataset(raw_nlp_dir / "sentihood")
+    se14_files = download_semeval2014_dataset(raw_nlp_dir / "semeval2014")
+    se16_files = download_semeval2016_dataset(raw_nlp_dir / "semeval2016")
+
+    sh_train_df, sh_train_stats = parse_sentihood_json(sh_files["train"][0], "sentihood_train")
+    sh_val_df, sh_val_stats = parse_sentihood_json(sh_files["dev"][0], "sentihood_dev")
+    sh_test_df, sh_test_stats = parse_sentihood_json(sh_files["test"][0], "sentihood_test")
+
+    se14_train_full, _ = parse_semeval2014_restaurant_xml(
+        se14_files["restaurants_train"][0], "semeval2014_rest_train"
+    )
+    se14_test_df, _ = parse_semeval2014_restaurant_xml(
+        se14_files["restaurants_test_gold"][0], "semeval2014_rest_test"
+    )
+    se16_train_full, _ = parse_semeval2016_restaurant_xml(
+        se16_files["restaurants_train_sb1"][0], "semeval2016_rest_train"
+    )
+    se16_test_df, _ = parse_semeval2016_restaurant_xml(
+        se16_files["restaurants_test_sb1_gold"][0], "semeval2016_rest_test"
+    )
+
+    # Deduplicate each dataset internally
+    sh_train_df, _ = deduplicate_records(sh_train_df)
+    sh_val_df, _ = deduplicate_records(sh_val_df)
+    sh_test_df, _ = deduplicate_records(sh_test_df)
+    se14_test_df, _ = deduplicate_records(se14_test_df)
+    se16_test_df, _ = deduplicate_records(se16_test_df)
+
+    # Combine SemEval train sources, remove any overlap with ALL test sets and val set
+    se_train_combined = pd.concat([se14_train_full, se16_train_full], ignore_index=True)
+    se_train_combined, se_dedup_removed = deduplicate_records(se_train_combined)
+
+    se_train_split, se_val_split = grouped_train_val_split(
+        se_train_combined, group_col="group_id", label_col="sentiment", val_size=0.10, seed=seed
+    )
+
+    # Retain all SemEval neutral examples + balanced sample of pos/neg so urban domain stays primary
+    neutral_rows = se_train_split[se_train_split["sentiment"] == "neutral"]
+    non_neutral_rows = se_train_split[se_train_split["sentiment"] != "neutral"]
+    if len(non_neutral_rows) > semeval_non_neutral_cap:
+        non_neutral_rows = non_neutral_rows.sample(n=semeval_non_neutral_cap, random_state=seed)
+    se_train_balanced = pd.concat([neutral_rows, non_neutral_rows], ignore_index=True)
+
+    train_df = pd.concat([sh_train_df, se_train_balanced], ignore_index=True)
+    val_df = pd.concat([sh_val_df, se_val_split], ignore_index=True)
+
+    # Clean cross-split text/near-duplicate leakage against every validation and held-out test set
+    train_df, leak_sh_test = remove_cross_split_text_leakage(train_df, sh_test_df, threshold=0.90)
+    train_df, leak_se14_test = remove_cross_split_text_leakage(train_df, se14_test_df, threshold=0.90)
+    train_df, leak_se16_test = remove_cross_split_text_leakage(train_df, se16_test_df, threshold=0.90)
+    train_df, leak_val = remove_cross_split_text_leakage(train_df, val_df, threshold=0.90)
+
+    val_df, val_leak_sh = remove_cross_split_text_leakage(val_df, sh_test_df, threshold=0.90)
+    val_df, val_leak_14 = remove_cross_split_text_leakage(val_df, se14_test_df, threshold=0.90)
+    val_df, val_leak_16 = remove_cross_split_text_leakage(val_df, se16_test_df, threshold=0.90)
+
+    assert_no_split_leakage(
+        {
+            "train": train_df,
+            "val": val_df,
+            "sentihood_test": sh_test_df,
+            "semeval2014_test": se14_test_df,
+            "semeval2016_test": se16_test_df,
+        },
+        group_col="group_id",
+        text_col="text",
+        near_dup_threshold=0.90,
+    )
+
+    processed_dir.mkdir(parents=True, exist_ok=True)
+    paths = {
+        "train_path": processed_dir / "stage2_multidomain_train.csv",
+        "val_path": processed_dir / "stage2_multidomain_val.csv",
+        "sentihood_test_path": processed_dir / "sentihood_urban_test.csv",
+        "semeval2014_test_path": processed_dir / "semeval2014_rest_test.csv",
+        "semeval2016_test_path": processed_dir / "semeval2016_rest_test.csv",
+    }
+    train_df.to_csv(paths["train_path"], index=False)
+    val_df.to_csv(paths["val_path"], index=False)
+    sh_test_df.to_csv(paths["sentihood_test_path"], index=False)
+    se14_test_df.to_csv(paths["semeval2014_test_path"], index=False)
+    se16_test_df.to_csv(paths["semeval2016_test_path"], index=False)
+
+    return {
+        **{k: str(v) for k, v in paths.items()},
+        "train_rows": len(train_df),
+        "val_rows": len(val_df),
+        "sentihood_test_rows": len(sh_test_df),
+        "semeval2014_test_rows": len(se14_test_df),
+        "semeval2016_test_rows": len(se16_test_df),
+        "train_sentiment_counts": train_df["sentiment"].value_counts().to_dict(),
+        "val_sentiment_counts": val_df["sentiment"].value_counts().to_dict(),
+        "sentihood_train_stats": sh_train_stats.__dict__,
+        "sentihood_val_stats": sh_val_stats.__dict__,
+        "sentihood_test_stats": sh_test_stats.__dict__,
+        "se_combined_dedup_removed": se_dedup_removed,
+        "leakage_removed": {
+            "train_vs_sentihood_test": leak_sh_test,
+            "train_vs_se14_test": leak_se14_test,
+            "train_vs_se16_test": leak_se16_test,
+            "train_vs_val": leak_val,
+            "val_vs_tests": val_leak_sh + val_leak_14 + val_leak_16,
+        },
     }

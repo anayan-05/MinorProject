@@ -2,7 +2,7 @@
 
 Coordinates aspect names with Amisa (geospatial) and Deep (mobile UI).
 Explicitly separates PathPilot Kolkata travel-safety aspects from
-SemEval-2014 Task 4 / SemEval-2016 Task 5 benchmark/transfer categories.
+SemEval-2014/2016 and SentiHood (COLING 2016) benchmark/transfer datasets.
 """
 
 from __future__ import annotations
@@ -48,14 +48,43 @@ SEMEVAL_2014_RESTAURANT_ASPECTS: List[str] = [
     "anecdotes/miscellaneous",
 ]
 
+# SemEval-2016 Task 5 Restaurant SB1 category -> SemEval-2014 aspect taxonomy
+SEMEVAL_2016_TO_SEMEVAL_2014_ASPECT: Dict[str, str] = {
+    "FOOD#QUALITY": "food",
+    "FOOD#STYLE_OPTIONS": "food",
+    "DRINKS#QUALITY": "food",
+    "DRINKS#STYLE_OPTIONS": "food",
+    "SERVICE#GENERAL": "service",
+    "AMBIENCE#GENERAL": "ambience",
+    "FOOD#PRICES": "price",
+    "DRINKS#PRICES": "price",
+    "RESTAURANT#PRICES": "price",
+    "RESTAURANT#GENERAL": "anecdotes/miscellaneous",
+    "RESTAURANT#MISCELLANEOUS": "anecdotes/miscellaneous",
+    "LOCATION#GENERAL": "anecdotes/miscellaneous",
+}
+
+# SentiHood (Saeidi et al., COLING 2016, CC BY 4.0) urban neighbourhood aspect mapping.
+# Note: 'quiet', 'price', 'green-nature', 'multicultural', and 'touristy' are omitted from
+# PathPilot mapping (e.g. residential 'quiet'=positive would invert pedestrian 'isolation'=negative).
+SENTIHOOD_TO_PATHPILOT_ASPECT: Dict[str, str] = {
+    "transit-location": "transport_access",
+    "shopping": "commercial_activity",
+    "dining": "commercial_activity",
+    "nightlife": "commercial_activity",
+    "safety": "general_environment",
+    "general": "general_environment",
+    "live": "general_environment",
+}
+
 SEMEVAL_BENCHMARK_DISCLAIMER = (
-    "SemEval-2014 Task 4 / SemEval-2016 Task 5 datasets are restaurant/laptop ABSA "
-    "benchmarks used for transfer verification only; they are NOT Kolkata "
+    "SemEval-2014 Task 4, SemEval-2016 Task 5, and SentiHood (London Q&A, CC BY 4.0) "
+    "are open academic benchmark/transfer datasets; they are NOT Kolkata "
     "travel-safety ground truth. Reviews reflect subjective perceptions, not verified facts."
 )
 
 DEFAULT_LIMITATIONS: List[str] = [
     "Review-derived aspect/sentiment reflects subjective perceptions, not verified safety facts.",
     "Does not compute or guarantee route safety.",
-    "Sparse local Kolkata travel-safety coverage reduces out-of-domain reliability until local annotated data is added.",
+    "Model trained on SemEval-2014/2016 + SentiHood urban neighbourhood ABSA transfer data; local Kolkata pilot annotations are still needed for Kolkata-specific corridors and lighting/police/road/isolation coverage.",
 ]

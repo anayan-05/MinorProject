@@ -32,8 +32,8 @@ class ReviewABSAInference:
     def __init__(
         self,
         model_dir: Optional[Path] = None,
-        model_version: str = "pathpilot-distilroberta-absa-v1.0.0",
-        model_domain: str = "semeval2014_transfer_benchmark",
+        model_version: str = "pathpilot-distilroberta-base-absa-v2.0.0",
+        model_domain: str = "sentihood_urban_and_semeval_transfer",
         max_length: int = 96,
     ) -> None:
         self.model_dir = Path(model_dir) if model_dir is not None else None
