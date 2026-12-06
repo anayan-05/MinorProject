@@ -62,18 +62,30 @@ def load_geospatial_external_evidence() -> Optional[Dict[Any, Dict[str, Any]]]:
         return None
     try:
         doc = json.loads(DEFAULT_GEOSPATIAL_SCORES.read_text(encoding="utf-8"))
-        mapping: Dict[Any, Dict[str, Any]] = {}
+        scores_by_osm: Dict[int, list[float]] = {}
         for feat in doc.get("features", []):
             props = feat.get("properties") or {}
-            osm_id = props.get("osm_id")
             score = props.get("score")
-            if osm_id is None or score is None:
+            if score is None:
                 continue
+            osm_id = props.get("osm_id")
+            if osm_id is None:
+                seg_id = str(props.get("segment_id") or "")
+                parts = seg_id.split(":")
+                if len(parts) >= 2 and parts[1].isdigit():
+                    osm_id = int(parts[1])
+            if osm_id is None:
+                continue
+            scores_by_osm.setdefault(int(osm_id), []).append(float(score))
+
+        mapping: Dict[Any, Dict[str, Any]] = {}
+        for osm_id, vals in scores_by_osm.items():
+            avg_score = sum(vals) / len(vals)
             # Convert 0-100 safety score (higher = safer) into bounded risk adjustment
-            risk_delta = round((50.0 - float(score)) / 500.0, 4)
-            mapping[int(osm_id)] = {
+            risk_delta = round((50.0 - avg_score) / 500.0, 4)
+            mapping[osm_id] = {
                 "risk_delta": max(-0.15, min(0.15, risk_delta)),
-                "geospatial_score": float(score),
+                "geospatial_score": round(avg_score, 2),
             }
         return mapping or None
     except Exception:

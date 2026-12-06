@@ -52,6 +52,8 @@ def test_unified_health_reports_all_subsystems() -> None:
     assert data["subsystems"]["navigation"]["pois"] == 1414
     assert "nlp" in data["subsystems"]
     assert "audio" in data["subsystems"]
+    has_geo = Path("data/processed/geospatial/road_segment_safety_scores.geojson").is_file()
+    assert data["subsystems"]["geospatial_scores_preloaded"] is has_geo
 
 
 def test_unified_routes_and_nearby_places_kolkata() -> None:
