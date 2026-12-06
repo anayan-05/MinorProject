@@ -1,0 +1,184 @@
+{
+  "schema_version": "1.0.0",
+  "jurisdiction": "Kolkata / West Bengal / National India",
+  "verified_date": "2026-12-06",
+  "sources": [
+    {
+      "source_id": "kolkata_police_portal",
+      "name": "Kolkata Police Official Portal",
+      "url": "https://kolkatapolice.gov.in/",
+      "retrieved_date": "2026-12-06"
+    },
+    {
+      "source_id": "india_gov_erss",
+      "name": "Government of India / Ministry of Home Affairs ERSS-112 & National Helplines",
+      "url": "https://www.india.gov.in",
+      "retrieved_date": "2026-12-06"
+    },
+    {
+      "source_id": "wcd_whl_181",
+      "name": "Ministry of Women and Child Development (Mission Shakti WHL 181)",
+      "url": "https://wcd.gov.in",
+      "retrieved_date": "2026-12-06"
+    }
+  ],
+  "helplines": [
+    {
+      "resource_id": "official:erss_112",
+      "name": "National Emergency Response Support System (ERSS)",
+      "category": "emergency_unified",
+      "phone": "112",
+      "toll_free": true,
+      "availability_note": "24x7 national unified emergency helpline (Police, Fire, Ambulance)",
+      "opening_status": "reported_open",
+      "jurisdiction": "All India (including Kolkata)",
+      "source": "Government of India / MHA ERSS",
+      "source_url": "https://www.india.gov.in",
+      "verified_date": "2026-12-06"
+    },
+    {
+      "resource_id": "official:kp_women_1091",
+      "name": "Kolkata Police Women Helpline (Women in Need)",
+      "category": "women_helpline",
+      "phone": "1091",
+      "toll_free": true,
+      "availability_note": "Listed on Kolkata Police official portal as Toll Free",
+      "opening_status": "unknown",
+      "jurisdiction": "Kolkata Police",
+      "source": "Kolkata Police Official Portal",
+      "source_url": "https://kolkatapolice.gov.in/",
+      "verified_date": "2026-12-06"
+    },
+    {
+      "resource_id": "official:whl_181",
+      "name": "Women Helpline (Mission Shakti)",
+      "category": "women_helpline",
+      "phone": "181",
+      "toll_free": true,
+      "availability_note": "24x7 toll-free women emergency & non-emergency support",
+      "opening_status": "reported_open",
+      "jurisdiction": "All India / State WHL",
+      "source": "Ministry of Women and Child Development",
+      "source_url": "https://wcd.gov.in",
+      "verified_date": "2026-12-06"
+    },
+    {
+      "resource_id": "official:kp_control_100",
+      "name": "Kolkata Police Control Room",
+      "category": "police_control",
+      "phone": "100",
+      "toll_free": true,
+      "availability_note": "Listed on Kolkata Police official portal",
+      "opening_status": "unknown",
+      "jurisdiction": "Kolkata Police",
+      "source": "Kolkata Police Official Portal",
+      "source_url": "https://kolkatapolice.gov.in/",
+      "verified_date": "2026-12-06"
+    },
+    {
+      "resource_id": "official:kp_crimestopper_1090",
+      "name": "Kolkata Police Control Room / Crime Stopper",
+      "category": "police_control",
+      "phone": "1090",
+      "toll_free": true,
+      "availability_note": "Listed on Kolkata Police official portal alongside Control Room 100",
+      "opening_status": "unknown",
+      "jurisdiction": "Kolkata Police",
+      "source": "Kolkata Police Official Portal",
+      "source_url": "https://kolkatapolice.gov.in/",
+      "verified_date": "2026-12-06"
+    },
+    {
+      "resource_id": "official:ambulance_108",
+      "name": "Emergency Medical / Ambulance Response Service",
+      "category": "ambulance",
+      "phone": "108",
+      "toll_free": true,
+      "availability_note": "Emergency medical response service",
+      "opening_status": "unknown",
+      "jurisdiction": "State / National",
+      "source": "Government of India Helplines",
+      "source_url": "https://www.india.gov.in",
+      "verified_date": "2026-12-06"
+    },
+    {
+      "resource_id": "official:ambulance_102",
+      "name": "National Ambulance Service (NAS)",
+      "category": "ambulance",
+      "phone": "102",
+      "toll_free": true,
+      "availability_note": "National Ambulance Service",
+      "opening_status": "unknown",
+      "jurisdiction": "National",
+      "source": "Government of India Helplines",
+      "source_url": "https://www.india.gov.in",
+      "verified_date": "2026-12-06"
+    },
+    {
+      "resource_id": "official:kp_traffic_1073",
+      "name": "Kolkata Police Traffic Helpline",
+      "category": "traffic_police",
+      "phone": "1073",
+      "toll_free": true,
+      "availability_note": "Listed on Kolkata Police official portal as Toll Free",
+      "opening_status": "unknown",
+      "jurisdiction": "Kolkata Police",
+      "source": "Kolkata Police Official Portal",
+      "source_url": "https://kolkatapolice.gov.in/",
+      "verified_date": "2026-12-06"
+    },
+    {
+      "resource_id": "official:childline_1098",
+      "name": "Child Line (Day/Night)",
+      "category": "child_helpline",
+      "phone": "1098",
+      "toll_free": true,
+      "availability_note": "Listed on Kolkata Police official portal as Day/Night",
+      "opening_status": "reported_open",
+      "jurisdiction": "National / Kolkata",
+      "source": "Kolkata Police Official Portal",
+      "source_url": "https://kolkatapolice.gov.in/",
+      "verified_date": "2026-12-06"
+    },
+    {
+      "resource_id": "official:cyber_1930",
+      "name": "National Cyber Crime Helpline",
+      "category": "cyber_crime",
+      "phone": "1930",
+      "toll_free": true,
+      "availability_note": "Listed on Kolkata Police official portal as Toll Free",
+      "opening_status": "unknown",
+      "jurisdiction": "National / Kolkata",
+      "source": "Kolkata Police Official Portal",
+      "source_url": "https://kolkatapolice.gov.in/",
+      "verified_date": "2026-12-06"
+    },
+    {
+      "resource_id": "official:kp_cyber_24x7",
+      "name": "Kolkata Police 24x7 Cyber Help Line",
+      "category": "cyber_crime",
+      "phone": "1800 345 0066",
+      "toll_free": true,
+      "availability_note": "24 x 7 Kolkata Police Cyber Help Line listed on official portal",
+      "opening_status": "reported_open",
+      "jurisdiction": "Kolkata Police",
+      "source": "Kolkata Police Official Portal",
+      "source_url": "https://kolkatapolice.gov.in/",
+      "verified_date": "2026-12-06"
+    },
+    {
+      "resource_id": "official:kp_cyber_ps",
+      "name": "Kolkata Police Cyber Police Station",
+      "category": "cyber_crime",
+      "phone": "033-2214 3000",
+      "alternate_phone": "98365 13000",
+      "toll_free": false,
+      "availability_note": "Listed on Kolkata Police official portal",
+      "opening_status": "unknown",
+      "jurisdiction": "Kolkata Police",
+      "source": "Kolkata Police Official Portal",
+      "source_url": "https://kolkatapolice.gov.in/",
+      "verified_date": "2026-12-06"
+    }
+  ]
+}
