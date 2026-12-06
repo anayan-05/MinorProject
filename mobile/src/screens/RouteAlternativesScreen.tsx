@@ -42,15 +42,22 @@ export const RouteAlternativesScreen: React.FC = () => {
 
   const handleStartJourney = (route: RouteItem) => {
     startJourney(route.id);
-    navigation.navigate('MainTabs');
+    navigation.navigate('MainTabs', { screen: 'HomeMap' });
   };
+
+  const showMockBanner = isMockMode || routeState.isMockData;
+  const mockBannerMessage =
+    !isMockMode && routeState.isMockData && routeState.fallbackReason
+      ? `LIVE BACKEND FALLBACK • ${routeState.fallbackReason}`
+      : undefined;
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <MockBanner
-        isMock={isMockMode}
+        isMock={showMockBanner}
         isOffline={qaFlags.simulateOffline}
         isStale={routeState.isStale}
+        message={mockBannerMessage}
       />
 
       <ScrollView contentContainerStyle={styles.content}>

@@ -8,6 +8,8 @@ export interface RouteState {
   error: string | null;
   lastUpdated: string | null;
   isStale: boolean;
+  isMockData: boolean;
+  fallbackReason: string | null;
   origin: {
     name: string;
     coordinate: Coordinate;

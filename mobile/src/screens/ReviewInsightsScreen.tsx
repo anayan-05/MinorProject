@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { RouteProp, useRoute } from '@react-navigation/native';
 import { RootStackParamList } from '../navigation/types';
+import { useApp } from '../context/AppContext';
 import { apiClient } from '../services/apiClient';
 import { ReviewAnalysisResponse, ReviewAspect } from '../types/api';
 import { MockBanner } from '../components/MockBanner';
@@ -38,6 +39,7 @@ const CANONICAL_ASPECTS: ReviewAspect[] = [
  */
 export const ReviewInsightsScreen: React.FC = () => {
   const route = useRoute<ReviewRouteProp>();
+  const { isMockMode } = useApp();
   const [data, setData] = useState<ReviewAnalysisResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [selectedAspect, setSelectedAspect] = useState<string | null>(null);
@@ -57,16 +59,20 @@ export const ReviewInsightsScreen: React.FC = () => {
       }
     };
     fetchReviews();
-  }, [route.params]);
+  }, [route.params, isMockMode]);
 
   const results = data?.results || [];
   const filtered = selectedAspect
     ? results.filter((r) => r.aspect === selectedAspect)
     : results;
 
+  const isMockBanner = data ? Boolean(data.is_mock) : isMockMode;
+  const fallbackBannerMsg =
+    data?.is_mock && !isMockMode && data?.warnings?.[0] ? data.warnings[0] : undefined;
+
   return (
     <SafeAreaView style={styles.safeArea}>
-      <MockBanner isMock={Boolean(data?.is_mock ?? true)} />
+      <MockBanner isMock={isMockBanner} message={fallbackBannerMsg} />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.headerCard}>
           <Text style={styles.title}>Local Review Perceptions</Text>

@@ -19,6 +19,7 @@ import io
 import json
 import os
 import wave
+from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -118,6 +119,18 @@ def create_unified_app(
     sos_service: Optional[SOSService] = None,
 ) -> FastAPI:
     """Build unified FastAPI server exposing all PathPilot /api/v1 endpoints."""
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        if bundle is None:
+            # Warm graph, geospatial scores, NLP ABSA, and audio CNN on server boot
+            # so the first mobile request does not hit cold-start latency.
+            get_network_bundle()
+            load_geospatial_external_evidence()
+            get_review_engine()
+            get_audio_engine()
+        yield
+
     app = FastAPI(
         title="PathPilot Unified Backend API",
         version=SCHEMA_VERSION,
@@ -125,6 +138,7 @@ def create_unified_app(
             "Unified local FastAPI backend combining Routing, Verified Emergency/SOS, "
             "Geospatial Safety Evidence, Review ABSA NLP, and User-Confirmed Audio Cue Analysis."
         ),
+        lifespan=lifespan,
     )
 
     app.add_middleware(

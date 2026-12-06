@@ -55,6 +55,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     error: null,
     lastUpdated: null,
     isStale: false,
+    isMockData: true,
+    fallbackReason: null,
     origin: {
       name: KOLKATA_LANDMARKS[0].name,
       coordinate: KOLKATA_LANDMARKS[0].coordinate,
@@ -86,6 +88,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const setMockMode = (val: boolean) => {
     setIsMockModeState(val);
     apiClient.setMockMode(val);
+    void fetchRouteAlternatives();
+    void refreshNearbyPlaces();
   };
 
   const setBackendUrl = (url: string) => {
@@ -180,6 +184,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         qaFlags.simulateStaleData ||
         (!Number.isNaN(genDate) && Date.now() - genDate > 1000 * 60 * 60 * 24 * 14);
 
+      const responseIsMock = Boolean(response.is_mock);
+      const fallbackReason =
+        responseIsMock && response.warnings && response.warnings.length > 0
+          ? response.warnings[0]
+          : null;
+
       if (!response.routes || response.routes.length === 0) {
         setRouteState((prev) => ({
           ...prev,
@@ -191,6 +201,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             'No feasible distinct routes found for this origin and destination.',
           lastUpdated: response.generated_at,
           isStale,
+          isMockData: responseIsMock,
+          fallbackReason,
         }));
         return;
       }
@@ -203,6 +215,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         error: null,
         lastUpdated: response.generated_at,
         isStale,
+        isMockData: responseIsMock,
+        fallbackReason,
       }));
     } catch (err) {
       setRouteState((prev) => ({

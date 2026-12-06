@@ -12,6 +12,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
+import { useApp } from '../context/AppContext';
 import { audioService } from '../services/audioService';
 import { AudioAnalysisResponse } from '../types/api';
 import { MockBanner } from '../components/MockBanner';
@@ -28,6 +29,7 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
  */
 export const AudioConsentCaptureScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
+  const { isMockMode } = useApp();
   const [consentGranted, setConsentGranted] = useState<boolean>(false);
   const [isRecording, setIsRecording] = useState<boolean>(false);
   const [timerSeconds, setTimerSeconds] = useState<number>(0);
@@ -103,7 +105,14 @@ export const AudioConsentCaptureScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <MockBanner isMock={Boolean(analysisResult?.is_mock ?? true)} />
+      <MockBanner
+        isMock={analysisResult ? Boolean(analysisResult.is_mock) : isMockMode}
+        message={
+          analysisResult?.is_mock && !isMockMode && analysisResult?.warnings?.[0]
+            ? analysisResult.warnings[0]
+            : undefined
+        }
+      />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <Text style={styles.title}>Audio Guardian</Text>

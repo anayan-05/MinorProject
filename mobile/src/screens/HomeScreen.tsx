@@ -27,6 +27,7 @@ export const HomeScreen: React.FC = () => {
   const {
     routeState,
     selectRoute,
+    startJourney,
     stopJourney,
     isMockMode,
     nearbyPlaces,
@@ -43,14 +44,20 @@ export const HomeScreen: React.FC = () => {
     (r) => r.id === routeState.activeJourneyRouteId
   );
   const contacts = sosService.getEmergencyContacts();
+  const showMockBanner = isMockMode || routeState.isMockData;
+  const mockBannerMessage =
+    !isMockMode && routeState.isMockData && routeState.fallbackReason
+      ? `LIVE BACKEND FALLBACK • ${routeState.fallbackReason}`
+      : undefined;
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" backgroundColor={colors.background} />
       <MockBanner
-        isMock={isMockMode}
+        isMock={showMockBanner}
         isOffline={qaFlags.simulateOffline}
         isStale={routeState.isStale}
+        message={mockBannerMessage}
       />
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -244,41 +251,67 @@ export const HomeScreen: React.FC = () => {
           height={200}
         />
 
-        {routeState.error && routeState.routes.length === 0 ? (
+        {routeState.isLoading ? (
+          <View style={styles.routeSummaryCard}>
+            <Text style={styles.routeProfileLabel}>CALCULATING ROUTES</Text>
+            <Text style={styles.routeStatsLine}>
+              Evaluating Kolkata OSM road network & safety evidence on local backend...
+            </Text>
+          </View>
+        ) : routeState.error && routeState.routes.length === 0 ? (
           <View style={styles.errorCard}>
             <Text style={styles.errorTitle}>No Route Available</Text>
             <Text style={styles.errorText}>{routeState.error}</Text>
           </View>
         ) : (
           selectedRoute && (
-            <TouchableOpacity
-              style={styles.routeSummaryCard}
-              onPress={() =>
-                navigation.navigate('RouteDetailEvidence', { routeId: selectedRoute.id })
-              }
-            >
-              <View style={styles.routeCardTop}>
-                <View style={{ flex: 1, marginRight: 8 }}>
-                  <Text style={styles.routeProfileLabel}>
-                    {selectedRoute.profile === 'safest'
-                      ? 'SAFEST ESTIMATED'
-                      : selectedRoute.profile.toUpperCase()}
-                  </Text>
-                  <Text style={styles.routeName}>{selectedRoute.name}</Text>
+            <View style={styles.routeSummaryCard}>
+              <TouchableOpacity
+                onPress={() =>
+                  navigation.navigate('RouteDetailEvidence', { routeId: selectedRoute.id })
+                }
+              >
+                <View style={styles.routeCardTop}>
+                  <View style={{ flex: 1, marginRight: 8 }}>
+                    <Text style={styles.routeProfileLabel}>
+                      {selectedRoute.profile === 'safest'
+                        ? 'SAFEST ESTIMATED'
+                        : selectedRoute.profile.toUpperCase()}
+                    </Text>
+                    <Text style={styles.routeName}>{selectedRoute.name}</Text>
+                  </View>
+                  <SafetyScoreBadge
+                    score={selectedRoute.estimated_safety_score}
+                    interpretation={selectedRoute.interpretation}
+                    profile={selectedRoute.profile}
+                  />
                 </View>
-                <SafetyScoreBadge
-                  score={selectedRoute.estimated_safety_score}
-                  interpretation={selectedRoute.interpretation}
-                  profile={selectedRoute.profile}
-                />
+                <Text style={styles.routeStatsLine}>
+                  {Math.round(selectedRoute.duration_seconds / 60)} min •{' '}
+                  {(selectedRoute.distance_meters / 1000).toFixed(1)} km •{' '}
+                  {selectedRoute.amenity_summary.open_count} reported open •{' '}
+                  {selectedRoute.amenity_summary.unknown_count} unknown hours
+                </Text>
+              </TouchableOpacity>
+              <View style={styles.homeRouteActionRow}>
+                <TouchableOpacity
+                  style={styles.homeEvidenceBtn}
+                  onPress={() =>
+                    navigation.navigate('RouteDetailEvidence', { routeId: selectedRoute.id })
+                  }
+                >
+                  <Text style={styles.homeEvidenceBtnText}>Evidence</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.homeStartBtn}
+                  onPress={() => startJourney(selectedRoute.id)}
+                >
+                  <Text style={styles.homeStartBtnText}>
+                    {activeJourney?.id === selectedRoute.id ? 'Journey Active' : 'Start Journey'}
+                  </Text>
+                </TouchableOpacity>
               </View>
-              <Text style={styles.routeStatsLine}>
-                {Math.round(selectedRoute.duration_seconds / 60)} min •{' '}
-                {(selectedRoute.distance_meters / 1000).toFixed(1)} km •{' '}
-                {selectedRoute.amenity_summary.open_count} reported open •{' '}
-                {selectedRoute.amenity_summary.unknown_count} unknown hours
-              </Text>
-            </TouchableOpacity>
+            </View>
           )
         )}
       </ScrollView>
@@ -624,6 +657,38 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.textSecondary,
     marginTop: 6,
+  },
+  homeRouteActionRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: spacing.md,
+  },
+  homeEvidenceBtn: {
+    flex: 1,
+    minHeight: 42,
+    borderRadius: spacing.radiusMd,
+    borderWidth: 1,
+    borderColor: colors.navy,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  homeEvidenceBtnText: {
+    ...typography.caption,
+    fontWeight: '700',
+    color: colors.navy,
+  },
+  homeStartBtn: {
+    flex: 1,
+    minHeight: 42,
+    borderRadius: spacing.radiusMd,
+    backgroundColor: colors.navy,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  homeStartBtnText: {
+    ...typography.caption,
+    fontWeight: '700',
+    color: colors.textInverse,
   },
   errorCard: {
     backgroundColor: colors.safetyLowBg,

@@ -41,7 +41,7 @@ export const DEFAULT_API_CONFIG: ApiClientConfig = {
   // Works directly with `adb reverse tcp:8000 tcp:8000` over USB debugging
   baseUrl: 'http://localhost:8000/api/v1',
   isMockMode: true,
-  timeoutMs: 12000,
+  timeoutMs: 90000,
   qaFlags: {
     simulateOffline: false,
     simulateApiError: false,
@@ -357,17 +357,17 @@ class PathPilotApiClient {
       const staleTs = '2025-01-15T08:00:00+05:30';
       const routes = this.config.qaFlags.simulateStaleData
         ? MOCK_ROUTE_ALTERNATIVES_RESPONSE.routes.map((r) => ({
-            ...r,
-            source_timestamps: {
-              ...r.source_timestamps,
-              osm_extract_date: staleTs,
-              review_corpus_date: staleTs,
-            },
-            warnings: [
-              'STALE DATA WARNING: Source extracts are older than 30 days.',
-              ...r.warnings,
-            ],
-          }))
+          ...r,
+          source_timestamps: {
+            ...r.source_timestamps,
+            osm_extract_date: staleTs,
+            review_corpus_date: staleTs,
+          },
+          warnings: [
+            'STALE DATA WARNING: Source extracts are older than 30 days.',
+            ...r.warnings,
+          ],
+        }))
         : MOCK_ROUTE_ALTERNATIVES_RESPONSE.routes;
 
       return {

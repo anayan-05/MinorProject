@@ -15,6 +15,7 @@ import { SafetyScoreBadge } from '../components/SafetyScoreBadge';
 import { EvidenceCoverageIndicator } from '../components/EvidenceCoverageIndicator';
 import { AmenityStatusChip } from '../components/AmenityStatusChip';
 import { WarningAlert } from '../components/WarningAlert';
+import { MockBanner } from '../components/MockBanner';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 import { spacing } from '../theme/spacing';
@@ -29,7 +30,7 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 export const RouteDetailEvidenceScreen: React.FC = () => {
   const route = useRoute<RouteDetailRouteProp>();
   const navigation = useNavigation<NavigationProp>();
-  const { routeState, startJourney } = useApp();
+  const { routeState, startJourney, isMockMode, qaFlags } = useApp();
 
   const selectedRoute =
     routeState.routes.find((r) => r.id === route.params.routeId) || routeState.routes[0];
@@ -45,9 +46,20 @@ export const RouteDetailEvidenceScreen: React.FC = () => {
   }
 
   const { score_components, amenity_summary, source_timestamps } = selectedRoute;
+  const showMockBanner = isMockMode || routeState.isMockData;
+  const mockBannerMessage =
+    !isMockMode && routeState.isMockData && routeState.fallbackReason
+      ? `LIVE BACKEND FALLBACK • ${routeState.fallbackReason}`
+      : undefined;
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <MockBanner
+        isMock={showMockBanner}
+        isOffline={qaFlags.simulateOffline}
+        isStale={routeState.isStale}
+        message={mockBannerMessage}
+      />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.headerCard}>
           <Text style={styles.profileLabel}>
@@ -203,7 +215,7 @@ export const RouteDetailEvidenceScreen: React.FC = () => {
           style={styles.startButton}
           onPress={() => {
             startJourney(selectedRoute.id);
-            navigation.navigate('MainTabs');
+            navigation.navigate('MainTabs', { screen: 'HomeMap' });
           }}
         >
           <Text style={styles.startButtonText}>Start Monitored Journey</Text>

@@ -1,6 +1,8 @@
+import { NavigatorScreenParams } from '@react-navigation/native';
+
 export type RootStackParamList = {
   OnboardingPermissions: undefined;
-  MainTabs: undefined;
+  MainTabs: NavigatorScreenParams<MainTabParamList> | undefined;
   DestinationSearch: undefined;
   RouteAlternatives: undefined;
   RouteDetailEvidence: { routeId: string };
